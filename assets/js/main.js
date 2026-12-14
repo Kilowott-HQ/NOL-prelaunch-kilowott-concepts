@@ -198,7 +198,9 @@
 
   /* ---------- film: frames scrubbed by scroll, text swaps word by word ---------- */
   (() => {
-    const sec = $('#film'), canvas = $('#filmCanvas'), ctx = canvas.getContext('2d');
+    const sec = $('#film');
+    if (!sec) return;
+    const canvas = $('#filmCanvas'), ctx = canvas.getContext('2d');
     const FRAMES = 61, frames = new Array(FRAMES);
     let current = -1, wanted = 0;
     const src = (i) => `assets/media/film/f${String(i + 1).padStart(3, '0')}.webp`;

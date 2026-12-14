@@ -1,4 +1,4 @@
-/* NOL prelaunch v3. Plain scroll-driven animation, Lenis for smooth scrolling. */
+/* NOL prelaunch. Plain scroll-driven animation, Lenis for smooth scrolling. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,12 +16,14 @@
     requestAnimationFrame(raf);
   }
   const hdH = () => $('#hd').offsetHeight;
+  const scrollToY = (y, dur = 1.4) => {
+    if (lenis) lenis.scrollTo(y, { duration: dur });
+    else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  };
   const goTo = (id) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const off = id === 'top' ? 0 : -hdH();
-    if (lenis) lenis.scrollTo(id === 'top' ? 0 : el, { offset: off, duration: 1.4 });
-    else window.scrollTo({ top: id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY + off, behavior: reduce ? 'auto' : 'smooth' });
+    scrollToY(id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - hdH());
   };
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-go]');
@@ -45,112 +47,40 @@
   const ready = () => requestAnimationFrame(() => document.documentElement.classList.add('ready'));
   if (heroImg.complete) ready(); else { heroImg.addEventListener('load', ready); setTimeout(ready, 1500); }
 
-  /* ---------- scroll loop: every scroll-driven piece registers an update ---------- */
+  /* ---------- scroll loop ---------- */
   const updaters = [];
   let ticking = false;
   const run = () => { ticking = false; updaters.forEach(f => f()); };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } };
-  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
   // progress of a tall section whose child is pinned below the header
+  const pinSpan = (sec) => sec.offsetHeight - (innerHeight - hdH());
   const pinProgress = (sec) => {
-    const r = sec.getBoundingClientRect(), stick = hdH(), span = r.height - (innerHeight - stick);
-    return span > 0 ? clamp((stick - r.top) / span) : 0;
+    const r = sec.getBoundingClientRect(), span = pinSpan(sec);
+    return span > 0 ? clamp((hdH() - r.top) / span) : 0;
+  };
+  const scrollToProgress = (sec, q) => scrollToY(sec.getBoundingClientRect().top + scrollY - hdH() + q * pinSpan(sec), 1.2);
+
+  // split text into words that rise in from a mask
+  const splitWords = (el, start = 0) => {
+    let i = start;
+    [...el.childNodes].forEach(n => {
+      if (n.nodeType !== 3) return;
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(' '); return; }
+        const w = document.createElement('span'); w.className = 'wd';
+        const k = document.createElement('i'); k.textContent = part; k.style.setProperty('--i', i++);
+        w.append(k); frag.append(w);
+      });
+      n.replaceWith(frag);
+    });
+    return i;
   };
 
-  /* ---------- the POD: wordmark, line drawing, photo, full screen, callouts, end ---------- */
+  /* ---------- intro: words light up, inline images open ---------- */
   (() => {
-    const sec = $('#pod'), pin = $('.sage-pin', sec), media = $('.sage-media', sec), art = $('.sage-art', sec), photo = $('img', art),
-      sketch = $('.sage-sketch', sec), groups = $$('.sage-sketch g[data-g]', sec), dims = $('.sk-dims', sec), word = $('.sage-word', sec),
-      top = $('.sage-top', sec), shade = $('.sage-shade', sec), fshade = $('.sage-fshade', sec), end = $('.sage-end', sec), endLink = $('a', end),
-      texts = $$('.co-text', sec), line = $('.co-line', sec), dot = $('.co-dot', sec);
-    const IW = 1170, IH = 780;
-    // focus points in drawing units, and how far to zoom: roof, sink, BBQ, fridge
-    const SPOTS = [{ fx: 1005, fy: 300, s: 2.1 }, { fx: 300, fy: 480, s: 2.1 }, { fx: 616, fy: 480, s: 2 }, { fx: 886, fy: 595, s: 2 }];
-    const DRAW = [[.03, .1], [.07, .14], [.11, .18], [.16, .22]], PHOTO = [.25, .31], GROW = [.3, .42];
-    const F0 = .45, FS = .11, FEND = .9;
-    let L = {};
-    const blend = (a, b, t) => ({ fx: mix(a.fx, b.fx, t), fy: mix(a.fy, b.fy, t), s: mix(a.s, b.s, t), ov: mix(a.ov || 0, b.ov || 0, t) });
-    const state = (p) => {
-      const ov = { fx: IW / 2, fy: IH / 2, s: 1, ov: 1 }, list = [ov].concat(SPOTS);
-      if (p >= FEND) return blend(SPOTS[3], ov, ease(FEND, FEND + .04, p));
-      for (let i = SPOTS.length - 1; i >= 0; i--) { const t0 = F0 + i * FS; if (p >= t0) return blend(list[i], list[i + 1], ease(t0, t0 + .03, p)); }
-      return ov;
-    };
-    function measure() {
-      const W = pin.clientWidth, H = pin.clientHeight;
-      word.style.fontSize = '100px';
-      let size = 100 * (W - 2 * Math.max(12, W * .02)) / word.offsetWidth;
-      size = Math.min(size, H * .5 / .74);
-      word.style.fontSize = size.toFixed(1) + 'px';
-      const zone = top.offsetTop + top.offsetHeight + 28, aw = Math.min(W * .84, W - 32), ah = H - zone - 28;
-      const u = Math.min(aw / 1060, ah / 650);
-      L = { W, H, capH: size * .72, x: W / 2 - 590 * u, y: zone + ah / 2 - 512 * u, w: IW * u, h: IH * u, mob: W < 900 };
-      update();
-    }
-    function update() {
-      const stat = sec.classList.contains('static'), q = stat ? .23 : pinProgress(sec);
-      const w = ease(0, .06, q);
-      word.style.transform = `translate(-50%,${(w * L.capH * 1.1).toFixed(1)}px)`;
-      word.style.opacity = (1 - ease(.01, .05, q)).toFixed(3);
-      groups.forEach((gr, i) => gr.style.setProperty('--d', (1 - ease(DRAW[i][0], DRAW[i][1], q)).toFixed(4)));
-      dims.style.opacity = ease(.2, .23, q).toFixed(3);
-      const ph = ease(PHOTO[0], PHOTO[1], q);
-      photo.style.opacity = ph.toFixed(3);
-      sketch.style.opacity = (1 - ease(PHOTO[0] + .02, PHOTO[1], q)).toFixed(3);
-      media.classList.toggle('lit', ph > .02);
-      const t = ease(.21, .25, q);
-      top.style.opacity = (1 - t).toFixed(3); top.style.transform = `translateY(${(-24 * t).toFixed(1)}px)`;
-      const g = ease(GROW[0], GROW[1], q), mw = L.w + (L.W - L.w) * g, mh = L.h + (L.H - L.h) * g;
-      media.style.left = (L.x * (1 - g)).toFixed(1) + 'px';
-      media.style.top = (L.y * (1 - g)).toFixed(1) + 'px';
-      media.style.width = mw.toFixed(1) + 'px';
-      media.style.height = mh.toFixed(1) + 'px';
-      media.style.borderRadius = (8 * (1 - g)).toFixed(1) + 'px';
-      const k = Math.max(mw / IW, mh / IH), aw = IW * k, ah = IH * k, ax = (mw - aw) / 2, ay = (mh - ah) / 2;
-      const cam = state(q);
-      let X = L.mob ? mw * .5 : mw * .64, Y = L.mob ? mh * .34 : mh * .5;
-      X = mix(X, ax + aw / 2, cam.ov); Y = mix(Y, ay + ah / 2, cam.ov);
-      let tx = X - ax - cam.s * cam.fx * k, ty = Y - ay - cam.s * cam.fy * k;
-      if (g > 0) { tx = Math.min(-ax, Math.max(mw - ax - cam.s * aw, tx)); ty = Math.min(-ay, Math.max(mh - ay - cam.s * ah, ty)); }
-      art.style.left = ax.toFixed(1) + 'px'; art.style.top = ay.toFixed(1) + 'px';
-      art.style.width = aw.toFixed(1) + 'px'; art.style.height = ah.toFixed(1) + 'px';
-      art.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${cam.s.toFixed(4)})`;
-      sketch.style.strokeWidth = (1.5 * IW / (aw * cam.s)).toFixed(3); // a steady 1.5 px line at any size
-      let vis = 0, on = -1;
-      texts.forEach((el, i) => {
-        const t0 = F0 + i * FS;
-        let v = ease(t0 + .02, t0 + .04, q) - (i < 3 ? ease(t0 + .09, t0 + .105, q) : ease(FEND - .015, FEND, q));
-        v = stat ? 0 : clamp(v);
-        el.style.opacity = v.toFixed(3);
-        el.style.transform = L.mob ? `translateY(${(16 * (1 - v)).toFixed(1)}px)` : `translateY(calc(-50% + ${(16 * (1 - v)).toFixed(1)}px))`;
-        if (v > vis) { vis = v; on = i; }
-      });
-      fshade.style.opacity = vis.toFixed(3);
-      if (on >= 0) {
-        const sp = SPOTS[on], px = ax + tx + cam.s * sp.fx * k, py = ay + ty + cam.s * sp.fy * k, el = texts[on];
-        const x1 = L.mob ? px : el.offsetLeft + el.offsetWidth + 20, y1 = L.mob ? el.offsetTop - 16 : py;
-        const dx = px - x1, dy = py - y1, len = Math.sqrt(dx * dx + dy * dy) - 9;
-        line.style.left = x1.toFixed(1) + 'px'; line.style.top = y1.toFixed(1) + 'px';
-        line.style.width = Math.max(0, len * vis).toFixed(1) + 'px';
-        line.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
-        dot.style.left = px.toFixed(1) + 'px'; dot.style.top = py.toFixed(1) + 'px';
-      }
-      line.style.opacity = dot.style.opacity = vis.toFixed(3);
-      shade.style.opacity = ease(.92, .96, q).toFixed(3);
-      const e = ease(.94, .98, q);
-      end.style.opacity = e.toFixed(3); end.style.transform = `translateY(${(24 * (1 - e)).toFixed(1)}px)`;
-      const shown = e > .5; end.classList.toggle('on', shown); endLink.tabIndex = shown ? 0 : -1;
-    }
-    if (reduce) sec.classList.add('static'); else updaters.push(update);
-    addEventListener('resize', measure);
-    addEventListener('load', measure);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    measure();
-  })();
-
-  /* ---------- statement: words light up as you scroll ---------- */
-  (() => {
-    const h = $('#sayH'), words = [];
+    const h = $('#introH'), words = [];
     const wrap = (node) => {
       [...node.childNodes].forEach(n => {
         if (n.nodeType === 3) {
@@ -166,18 +96,105 @@
     };
     wrap(h);
     const imgs = $$('.inl', h);
-    if (reduce) { words.forEach(w => w.classList.add('on')); return; }
+    if (reduce) { words.forEach(w => w.classList.add('on')); imgs.forEach(im => im.style.width = '2.8em'); return; }
     const update = () => {
       const r = h.getBoundingClientRect(), vh = innerHeight;
-      const p = clamp((vh * .82 - r.top) / (r.height + vh * .3));
-      const n = Math.round(p * words.length * 1.08);
+      const p = clamp((vh * .85 - r.top) / (r.height + vh * .35));
+      const n = Math.round(p * words.length * 1.1);
       words.forEach((w, i) => w.classList.toggle('on', i < n));
-      imgs.forEach((im, i) => { im.style.width = (mix(0, 2.2, ease(.1 + i * .3, .35 + i * .3, p))).toFixed(3) + 'em'; });
+      imgs.forEach((im, i) => { im.style.width = mix(0, 2.8, ease(.05 + i * .35, .3 + i * .35, p)).toFixed(3) + 'em'; });
     };
     updaters.push(update); update();
   })();
 
-  /* ---------- film: frames scrubbed by scroll ---------- */
+  /* ---------- the POD: blueprint draws, photo wipes in, grows full screen, feature tour ---------- */
+  (() => {
+    const sec = $('#pod'), pin = $('.show-pin', sec), head = $('.show-head', sec), media = $('#showMedia'), art = $('#showArt');
+    const sketch = $('.show-sketch', sec), groups = $$('.show-sketch g[data-g]', sec), txt = $('.sk-txt', sec);
+    const scan = $('.show-scan', sec), spot = $('#showSpot'), shade = $('.show-shade', sec);
+    const tour = $('#tour'), items = $$('.tour-i', tour), bars = $$('.tour-bar i', tour), end = $('#showEnd'), endLink = $('a', end);
+    const IW = 1264, IH = 848;
+    // feature spots in drawing units: roof, sink, BBQ, fridge
+    const SPOTS = [{ fx: 627, fy: 228, s: 1.9 }, { fx: 300, fy: 500, s: 2.1 }, { fx: 666, fy: 520, s: 1.9 }, { fx: 958, fy: 660, s: 2 }];
+    const DRAW = [[.02, .09], [.06, .13], [.09, .17], [.13, .21], [.17, .23]], WIPE = [.25, .35], GROW = [.35, .45];
+    const F0 = .47, FS = .1, FEND = F0 + FS * 4;
+    let L = {};
+    const blend = (a, b, t) => ({ fx: mix(a.fx, b.fx, t), fy: mix(a.fy, b.fy, t), s: mix(a.s, b.s, t), ov: mix(a.ov || 0, b.ov || 0, t) });
+    const state = (p) => {
+      const ov = { fx: IW / 2, fy: IH / 2, s: 1, ov: 1 }, list = [ov].concat(SPOTS);
+      if (p >= FEND) return blend(SPOTS[3], ov, ease(FEND, FEND + .04, p));
+      for (let i = SPOTS.length - 1; i >= 0; i--) { const t0 = F0 + i * FS; if (p >= t0) return blend(list[i], list[i + 1], ease(t0, t0 + .035, p)); }
+      return ov;
+    };
+    function measure() {
+      const W = pin.clientWidth, H = pin.clientHeight;
+      const zone = head.offsetTop + head.offsetHeight + 20, aw = W * .9, ah = H - zone - 20;
+      // the drawing with its labels spans x 90-1250 and y 135-890 in drawing units
+      const u = Math.min(aw / 1160, ah / 755);
+      L = { W, H, u, x: W / 2 - 670 * u, y: zone + ah / 2 - 512 * u, w: IW * u, h: IH * u, mob: W < 900 };
+      update();
+    }
+    let active = -1;
+    function update() {
+      const stat = sec.classList.contains('static'), q = stat ? 1 : pinProgress(sec);
+      groups.forEach((g, i) => g.style.setProperty('--d', (1 - ease(DRAW[i][0], DRAW[i][1], q)).toFixed(4)));
+      txt.style.opacity = (ease(.18, .23, q) * (1 - ease(.27, .32, q))).toFixed(3);
+      const ht = ease(.24, .3, q);
+      head.style.opacity = (1 - ht).toFixed(3); head.style.transform = `translateY(${(-20 * ht).toFixed(1)}px)`;
+      // wipe the photo in from left to right
+      const wp = ease(WIPE[0], WIPE[1], q);
+      media.style.setProperty('--wp', (wp * 110).toFixed(2));
+      // grow to full screen
+      const g = ease(GROW[0], GROW[1], q), mw = mix(L.w, L.W, g), mh = mix(L.h, L.H, g);
+      media.style.left = (L.x * (1 - g)).toFixed(1) + 'px';
+      media.style.top = (L.y * (1 - g)).toFixed(1) + 'px';
+      media.style.width = mw.toFixed(1) + 'px';
+      media.style.height = mh.toFixed(1) + 'px';
+      media.style.borderRadius = (14 * (1 - g)).toFixed(1) + 'px';
+      media.classList.toggle('clip', wp > .98);
+      media.style.boxShadow = wp > .02 && g < 1 ? `0 40px 90px -40px rgba(0,0,0,${(.5 * wp * (1 - g)).toFixed(2)})` : 'none';
+      // camera
+      const k = Math.max(mw / IW, mh / IH), aw = IW * k, ah = IH * k, ax = (mw - aw) / 2, ay = (mh - ah) / 2;
+      const cam = state(q);
+      let X = L.mob ? mw * .5 : mw * .66, Y = L.mob ? mh * .34 : mh * .5;
+      X = mix(X, ax + aw / 2, cam.ov); Y = mix(Y, ay + ah / 2, cam.ov);
+      let tx = X - ax - cam.s * cam.fx * k, ty = Y - ay - cam.s * cam.fy * k;
+      if (g > 0) { tx = Math.min(-ax, Math.max(mw - ax - cam.s * aw, tx)); ty = Math.min(-ay, Math.max(mh - ay - cam.s * ah, ty)); }
+      art.style.left = ax.toFixed(1) + 'px'; art.style.top = ay.toFixed(1) + 'px';
+      art.style.width = aw.toFixed(1) + 'px'; art.style.height = ah.toFixed(1) + 'px';
+      art.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${cam.s.toFixed(4)})`;
+      sketch.style.strokeWidth = (1.4 * IW / (aw * cam.s)).toFixed(3);
+      // scan line on the wipe edge
+      scan.style.left = (ax + aw * wp * 1.1 - aw * .04).toFixed(1) + 'px';
+      scan.style.opacity = (wp > 0 && wp < 1 ? Math.min(1, Math.sin(wp * Math.PI) * 2) : 0).toFixed(3);
+      // tour
+      const tv = stat ? 0 : ease(F0 - .03, F0, q) * (1 - ease(FEND, FEND + .03, q));
+      tour.style.opacity = tv.toFixed(3);
+      tour.style.transform = L.mob ? `translateY(${(20 * (1 - tv)).toFixed(1)}px)` : `translateY(calc(-50% + ${(20 * (1 - tv)).toFixed(1)}px))`;
+      tour.classList.toggle('on', tv > .5);
+      shade.style.opacity = Math.max(tv, ease(FEND + .03, FEND + .07, q)).toFixed(3);
+      const i = q < F0 ? 0 : Math.min(3, Math.floor((q - F0) / FS));
+      if (i !== active) { active = i; items.forEach((el, k2) => el.classList.toggle('on', k2 === i)); }
+      bars.forEach((b, k2) => b.style.transform = `scaleX(${clamp((q - F0 - k2 * FS) / FS).toFixed(3)})`);
+      // hotspot on the active feature
+      const sp = SPOTS[i], arrive = ease(F0 + i * FS + .03, F0 + i * FS + .045, q) * tv;
+      spot.style.left = (ax + tx + cam.s * sp.fx * k).toFixed(1) + 'px';
+      spot.style.top = (ay + ty + cam.s * sp.fy * k).toFixed(1) + 'px';
+      spot.style.opacity = arrive.toFixed(3);
+      // end
+      const e = stat ? 1 : ease(FEND + .05, FEND + .09, q);
+      end.style.opacity = e.toFixed(3); end.style.transform = `translateY(${(24 * (1 - e)).toFixed(1)}px)`;
+      const shown = e > .5; end.classList.toggle('on', shown); endLink.tabIndex = shown ? 0 : -1;
+    }
+    $$('button', tour).forEach(b => b.addEventListener('click', () => scrollToProgress(sec, F0 + (+b.dataset.spot) * FS + .045)));
+    if (reduce) sec.classList.add('static'); else updaters.push(update);
+    addEventListener('resize', measure);
+    addEventListener('load', measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    measure();
+  })();
+
+  /* ---------- film: frames scrubbed by scroll, text swaps word by word ---------- */
   (() => {
     const sec = $('#film'), canvas = $('#filmCanvas'), ctx = canvas.getContext('2d');
     const FRAMES = 61, frames = new Array(FRAMES);
@@ -210,14 +227,30 @@
     new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { loadAll(); ob.disconnect(); } }, { rootMargin: '150% 0px' }).observe(sec);
     size();
     addEventListener('resize', () => { clearTimeout(size.t); size.t = setTimeout(size, 150); });
-    const steps = $$('.fstep', sec), idx = $$('#filmIndex li'), bar = $('#filmBar');
+
+    const steps = $$('.fstep', sec), idx = $$('#filmIndex li'), segs = $$('#filmIndex span i');
+    steps.forEach(st => { const n = splitWords($('h2', st)); splitWords($('p', st), n + 2); });
     let on = 0;
+    const setStep = (n) => {
+      if (n === on) return;
+      const prev = steps[on];
+      prev.classList.remove('is-on'); prev.classList.add('was');
+      clearTimeout(prev._t); prev._t = setTimeout(() => prev.classList.remove("was"), 360);
+      steps[n].classList.remove('was'); steps[n].classList.add('is-on');
+      idx.forEach((s, i) => s.classList.toggle('is-on', i === n));
+      on = n;
+    };
     const update = () => {
       const p = pinProgress(sec);
       draw(Math.min(FRAMES - 1, Math.round(p * (FRAMES - 1))));
-      bar.style.transform = `scaleX(${p.toFixed(4)})`;
-      const n = p < .34 ? 0 : p < .67 ? 1 : 2;
-      if (n !== on) { on = n; steps.forEach((s, i) => s.classList.toggle('is-on', i === n)); idx.forEach((s, i) => s.classList.toggle('is-on', i === n)); }
+      segs.forEach((s, i) => s.style.transform = `scaleX(${clamp(p * 3 - i).toFixed(3)})`);
+      // a little hysteresis so the text never flickers on a boundary
+      const t = [.34, .67], c = on;
+      let n = c;
+      if (c === 0 && p > t[0] + .01) n = p > t[1] + .01 ? 2 : 1;
+      else if (c === 1 && (p < t[0] - .01 || p > t[1] + .01)) n = p < t[0] ? 0 : 2;
+      else if (c === 2 && p < t[1] - .01) n = p < t[0] - .01 ? 0 : 1;
+      setStep(n);
     };
     if (reduce) { loadAll(); addEventListener('load', () => setTimeout(() => draw(FRAMES - 1), 400)); }
     else { updaters.push(update); update(); }
@@ -232,25 +265,30 @@
   }), { rootMargin: '0px 0px -10% 0px' });
   $$('[data-rise]').forEach(el => rio.observe(el));
 
-  /* ---------- range details drawer ---------- */
+  /* ---------- POD data ---------- */
   const PODS = {
     premium: {
       n: 'POD 1', name: 'Premium', tag: 'Compact. Functional. Timeless.', img: 'assets/media/range-premium.webp',
+      specs: ['260 cm', 'Short height', 'Manual roof', '2 cabinets'],
       feat: ['Short-height enclosure', 'Manual opening', '2 cabinets', 'Sink', 'BBQ', 'Fridge'],
       dims: [['Length', '260 cm', 'about 8 ft 6 in'], ['Kitchen', '230 cm', 'about 7 ft 6 in'], ['Depth', '92 cm', 'about 3 ft']]
     },
     signature: {
       n: 'POD 2', name: 'Signature', tag: 'More features. More moments.', img: 'assets/media/range-signature.webp',
+      specs: ['260 cm', 'Full height', 'Electronic roof', 'LED', '3 cabinets'],
       feat: ['Full-height enclosure', 'Electronic opening', 'LED lighting, white or RGB', 'Exhaust fan', '3 cabinets', 'Sink, BBQ and fridge'],
       dims: [['Length', '260 cm', 'about 8 ft 6 in'], ['Kitchen', '230 cm', 'about 7 ft 6 in'], ['Height', '235 cm', 'about 7 ft 9 in'], ['Depth', '92 cm', 'about 3 ft']]
     },
     exclusive: {
       n: 'POD 3', name: 'Exclusive', tag: 'More space. More features. More together.', img: 'assets/media/range-exclusive.webp',
+      specs: ['320 cm', 'Full height', 'Electronic roof', 'Speakers', '4 cabinets'],
       feat: ['Full-height enclosure', 'Electronic opening', 'LED lighting, white or RGB', 'Exhaust fan', '4 cabinets', 'Bluetooth speakers', 'Sink, BBQ and fridge'],
       dims: [['Length', '320 cm', 'about 10 ft 6 in'], ['Kitchen', '290 cm', 'about 9 ft 6 in'], ['Height', '235 cm', 'about 7 ft 9 in'], ['Depth', '92 cm', 'about 3 ft']]
     }
   };
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  /* ---------- range details drawer ---------- */
   const drawer = $('#drawer'), drawerBody = $('#drawerBody');
   let lastFocus = null;
   function openDrawer(key) {
@@ -286,72 +324,72 @@
   drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
 
   /* ---------- customiser ---------- */
-  const COMBO = { gwg: 0, ggg: 1, gww: 2, ggw: 3, www: 4, wwg: 5, wgg: 6, wgw: 7 };
   const NAME = { g: 'Anthracite Grey', w: 'White' };
   const ADDONS = [
     { id: 'zip', name: 'Zip screen', d: 'Closes the front of the POD.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
-    { id: 'ledw', name: 'LED kit, warm white', d: 'Light under the roof.', s: { premium: 'add', signature: 'inc', exclusive: 'inc' } },
+    { id: 'ledw', name: 'LED kit, warm white', d: 'Soft light under the roof.', s: { premium: 'add', signature: 'inc', exclusive: 'inc' } },
     { id: 'ledrgb', name: 'LED kit, RGB', d: 'Light in any color.', s: { premium: 'add', signature: 'inc', exclusive: 'inc' } },
     { id: 'open', name: 'Electronic opening', d: 'The roof opens at a touch.', s: { premium: 'add', signature: 'inc', exclusive: 'inc' } },
-    { id: 'spk', name: 'Speaker kit', d: 'Bluetooth speakers.', s: { premium: 'na', signature: 'add', exclusive: 'inc' } },
+    { id: 'spk', name: 'Speaker kit', d: 'Bluetooth speakers under the roof.', s: { premium: 'na', signature: 'add', exclusive: 'inc' } },
     { id: 'tools', name: 'BBQ tool kit', d: 'The tools for the grill, in a case.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
     { id: 'lamp', name: 'Solar lamp', d: 'Lantern light with no wiring.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
     { id: 'plant', name: 'Faux plant', d: 'Green that never needs watering.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
     { id: 'mat', name: 'Soft working mat', d: 'A forgiving surface for prep.', s: { premium: 'add', signature: 'add', exclusive: 'add' } }
   ];
-  const POD_NAME = { premium: 'Premium', signature: 'Signature', exclusive: 'Exclusive' };
   const st = { pod: 'signature', frame: 'g', doors: 'w', top: 'g', add: new Set() };
   const bsec = $('#build'), stage = $('#buildStage'), panel = $('#buildPanel'), addonsEl = $('#addons');
-  const IMG_R = 1125 / 2000;
+  const IMG_R = 1340 / 2400;
+  const srcFor = () => `assets/media/build/${st.pod}-${st.frame}${st.doors}${st.top}.webp`;
 
-  // place the POD photo in the free space left of the panel, at a size that fits
+  // place the photo in the free space left of the panel
   function layoutStage() {
     const W = bsec.clientWidth, H = bsec.clientHeight;
-    if (W < 900) { stage.style.cssText = ''; return; }
-    const pr = panel.getBoundingClientRect(), br = bsec.getBoundingClientRect();
-    const free = pr.left - br.left, cx = free * .5 + W * .015;
-    const iw = Math.min(free * 1.22, H * 1.5), ih = iw * IMG_R;
+    if (W < 900) { stage.removeAttribute('style'); return; }
+    const free = panel.getBoundingClientRect().left - bsec.getBoundingClientRect().left;
+    const iw = Math.min(free * 1.08, H * 1.34), ih = iw * IMG_R;
     stage.style.setProperty('--bw', iw.toFixed(0) + 'px');
-    stage.style.setProperty('--bx', (cx - iw * .47).toFixed(0) + 'px');
-    stage.style.setProperty('--by', (H * .58 - ih * .53).toFixed(0) + 'px');
+    stage.style.setProperty('--bx', (free * .52 - iw / 2).toFixed(0) + 'px');
+    stage.style.setProperty('--by', (H - ih * .97).toFixed(0) + 'px');
   }
   addEventListener('resize', layoutStage);
   addEventListener('load', layoutStage);
   layoutStage();
 
-  const imgs = { 0: $('img', stage) };
-  function showImage(i) {
-    let im = imgs[i];
-    const swap = () => $$('img', stage).forEach(x => x.classList.toggle('is-on', x === im));
+  const imgs = {};
+  imgs[srcFor()] = $('img', stage);
+  function showImage() {
+    const src = srcFor();
+    let im = imgs[src];
+    const swap = () => { if (srcFor() === src) $$('img', stage).forEach(x => x.classList.toggle('is-on', x === im)); };
     if (!im) {
-      im = new Image(); im.alt = ''; im.width = 2000; im.height = 1125;
-      im.src = `assets/media/pod-${i}.webp`;
-      imgs[i] = im; stage.append(im);
+      im = new Image(); im.alt = ''; im.width = 2400; im.height = 1340; im.src = src;
+      imgs[src] = im; stage.append(im);
       im.decode ? im.decode().then(swap, swap) : (im.onload = swap);
     } else swap();
   }
-  new IntersectionObserver((en, ob) => {
-    if (!en[0].isIntersecting) return;
-    for (let i = 1; i < 8; i++) { const p = new Image(); p.src = `assets/media/pod-${i}.webp`; }
-    ob.disconnect();
-  }, { rootMargin: '100% 0px' }).observe(bsec);
+  // warm the cache for the current POD's colours once the section is near
+  const preload = (pod) => ['ggg', 'gwg', 'gww', 'ggw', 'www', 'wwg', 'wgg', 'wgw'].forEach(c => { const p = new Image(); p.src = `assets/media/build/${pod}-${c}.webp`; });
+  new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { preload(st.pod); ob.disconnect(); } }, { rootMargin: '100% 0px' }).observe(bsec);
 
   function renderAddons() {
     addonsEl.replaceChildren();
     ADDONS.forEach(a => {
       const s = a.s[st.pod], li = el('li'), b = el('button', 'ad');
       b.type = 'button';
-      const txt = el('span', null, a.name); txt.append(el('small', null, s === 'na' ? 'Not available on ' + POD_NAME[st.pod] : a.d));
+      const im = el('img'); im.src = `assets/media/addons/${a.id}.webp`; im.alt = ''; im.loading = 'lazy'; im.width = 56; im.height = 56;
+      const txt = el('span', null, a.name); txt.append(el('small', null, s === 'na' ? 'Not available on ' + PODS[st.pod].name : a.d));
       const tick = el('span', 'tick');
       if (s === 'inc') {
         st.add.delete(a.id);
         b.classList.add('is-inc'); b.setAttribute('aria-disabled', 'true'); tick.textContent = 'Included';
       } else {
-        tick.innerHTML = '<svg class="ico"><use href="#i-check"/></svg>';
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ico');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', '#i-check');
+        svg.append(use); tick.append(svg);
         if (s === 'na') { st.add.delete(a.id); b.disabled = true; }
         else b.setAttribute('aria-pressed', String(st.add.has(a.id)));
       }
-      b.append(txt, tick);
+      b.append(im, txt, tick);
       b.addEventListener('click', () => {
         if (s !== 'add') return;
         st.add.has(a.id) ? st.add.delete(a.id) : st.add.add(a.id);
@@ -363,21 +401,25 @@
   }
   const summary = () => {
     const extras = ADDONS.filter(a => st.add.has(a.id)).map(a => a.name);
-    return `${POD_NAME[st.pod]}, ${NAME[st.frame]} POD, ${NAME[st.doors]} doors, ${NAME[st.top]} countertop` +
+    return `${PODS[st.pod].name}, ${NAME[st.frame]} POD, ${NAME[st.doors]} doors, ${NAME[st.top]} countertop` +
       (extras.length ? `. Add-ons: ${extras.join(', ')}.` : '.');
   };
   function update() {
-    showImage(COMBO[st.frame + st.doors + st.top]);
-    $('#buildCap').textContent = `${NAME[st.frame]} POD, ${NAME[st.doors]} doors, ${NAME[st.top]} countertop`;
+    showImage();
     $$('.opt[data-part]').forEach(o => { $('[data-val]', o).textContent = NAME[st[o.dataset.part]]; });
     $('#addonCount').textContent = st.add.size ? String(st.add.size) : '';
     $('#buildSum').textContent = summary();
+  }
+  function renderPodInfo() {
+    const p = PODS[st.pod];
+    $('#buildTag').textContent = p.tag;
+    const ul = $('#buildSpecs'); ul.replaceChildren(); p.specs.forEach(s => ul.append(el('li', null, s)));
   }
   $$('.opt[data-part]').forEach(o => {
     const part = o.dataset.part;
     $$('.sw', o).forEach(b => b.addEventListener('click', () => {
       st[part] = b.dataset.v;
-      $$('.sw', o).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      $$('.sw', o).forEach(x => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
       update();
     }));
   });
@@ -391,20 +433,21 @@
   };
   function setPod(key) {
     st.pod = key;
-    $$('button', seg).forEach(x => x.setAttribute('aria-checked', String(x.dataset.pod === key)));
-    moveThumb(); renderAddons(); update();
+    $$('button', seg).forEach(x => { const on = x.dataset.pod === key; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+    moveThumb(); renderPodInfo(); renderAddons(); update(); preload(key);
   }
   $$('button', seg).forEach(b => b.addEventListener('click', () => setPod(b.dataset.pod)));
   addEventListener('resize', moveThumb);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveThumb);
 
-  // tabs
-  const tabs = $$('.bp-tabs [role="tab"]');
+  // tabs with a sliding thumb
+  const tabsEl = $('.bp-tabs'), tabs = $$('[role="tab"]', tabsEl);
   const selectTab = (t) => {
-    tabs.forEach(x => {
+    tabs.forEach((x, i) => {
       const on = x === t;
       x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
       document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+      if (on) tabsEl.dataset.on = i;
     });
   };
   tabs.forEach(t => {
@@ -422,10 +465,10 @@
     const n = r[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + r.length) % r.length];
     e.preventDefault(); n.focus(); n.click();
   }));
-  renderAddons(); update(); moveThumb();
+  renderPodInfo(); renderAddons(); update(); moveThumb();
 
   $('#saveBuild').addEventListener('click', () => {
-    $('#podSelect').value = POD_NAME[st.pod];
+    $('#podSelect').value = PODS[st.pod].name;
     $('#formBuild').hidden = false;
     $('#formBuildTxt').textContent = summary();
     $('#buildField').value = summary();

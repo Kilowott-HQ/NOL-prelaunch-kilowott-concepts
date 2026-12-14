@@ -1,266 +1,387 @@
-/* NOL prelaunch: scroll choreography.
-   One master timeline, scrubbed by the long #world section, animates the camera (S),
-   the three PODs (P) and the text beats. Everything after #world is ordinary page. */
-import { createWorld } from './scene/world.js';
+/* NOL prelaunch v2 */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = () => matchMedia('(max-width: 640px)').matches;
 
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const gsap = window.gsap, ST = window.ScrollTrigger;
-gsap.registerPlugin(ST);
-ST.config({ ignoreMobileResize: true });
+  gsap.registerPlugin(ScrollTrigger);
+  if (reduce) document.documentElement.classList.add('no-motion');
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = () => innerWidth <= 980;
-const root = document.documentElement;
-if (reduce) root.classList.add('no-motion');
-
-const bar = $('#loaderBar');
-const progress = (k) => { bar.style.transform = `scaleX(${k})`; };
-progress(.25);
-
-/* ---------- Smooth scroll ---------- */
-let lenis = null;
-if (!reduce && window.Lenis){
-  lenis = new window.Lenis({ lerp: .085, wheelMultiplier: .9, touchMultiplier: 1.4 });
-  lenis.on('scroll', ST.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
-const scrollTo = (y, quick) => lenis ? lenis.scrollTo(y, { duration: quick ? .01 : 1.6, easing: (x) => 1 - Math.pow(1 - x, 4) }) : scrollTo_(y);
-const scrollTo_ = (y) => window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
-
-/* ---------- 3D world ---------- */
-let W = null;
-try { W = createWorld($('#gl'), { small: small(), reduce }); }
-catch (e){ console.warn('WebGL unavailable', e); root.classList.add('no-webgl'); }
-progress(.6);
-
-/* Camera shots. Signature sits at x = 0, Premium and Exclusive either side. */
-const X = W ? W.X : { premium: -14.5, signature: 0, exclusive: 15.5 };
-const SH = {
-  hero:     { cx: 7.5, cy: 3.6, cz: 31, tx: .4, ty: 4.4, tz: 0, ox: .1,  oy: 0 },
-  approach: { cx: 3,   cy: 4.4, cz: 22.5, tx: 0, ty: 4.3, tz: 0, ox: 0,  oy: 0 },
-  front:    { cx: 0,   cy: 5.3, cz: 27, tx: 0, ty: 4.9, tz: 0, ox: 0,  oy: 0 },
-  tourA:    { cx: -4.6, cy: 5.3, cz: 10.5, tx: -1.8, ty: 3.4, tz: 0, ox: .08, oy: 0 },
-  tourB:    { cx: 5.2, cy: 4.6, cz: 10, tx: 2.4, ty: 3.1, tz: 0, ox: .08, oy: 0 },
-  back:     { cx: -7,  cy: 4.2, cz: 27, tx: 0, ty: 4.2, tz: 0, ox: 0, oy: 0 },
-  facts:    { cx: -11, cy: 6.6, cz: 37, tx: 1, ty: 3.4, tz: 0, ox: 0, oy: .1 },
-  wide:     { cx: .5,  cy: 6.2, cz: 52, tx: .5, ty: 4.2, tz: 0, ox: 0, oy: -.16 },
-  premium:  { cx: X.premium + 3, cy: 5.0, cz: 24, tx: X.premium, ty: 3.4, tz: 0, ox: -.2, oy: 0, card: 1 },
-  signature:{ cx: X.signature + 3, cy: 5.2, cz: 25, tx: X.signature, ty: 3.9, tz: 0, ox: .2, oy: 0, card: 1 },
-  exclusive:{ cx: X.exclusive - 3, cy: 5.2, cz: 28, tx: X.exclusive, ty: 3.9, tz: 0, ox: -.2, oy: 0, card: 1 },
-  colors:   { cx: -3.8, cy: 5.4, cz: 29.5, tx: 0, ty: 4.0, tz: 0, ox: -.2, oy: 0, card: 1 }
-};
-const shot = (k) => {
-  const s = { fov: 30, ...SH[k] }; delete s.card;
-  if (small()){ s.ox = 0; if (SH[k].card) s.oy = .24; if (k === 'hero') s.oy = .08; if (k === 'facts') s.oy = .2; if (k === 'wide'){ s.oy = -.06; s.cz = 34; s.fov = 50; } }
-  return s;
-};
-
-/* ---------- Master timeline ---------- */
-const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, paused: true });
-const S = W ? W.S : {}, P = W ? W.P : { premium: {}, signature: {}, exclusive: {} };
-if (W) Object.assign(S, shot('hero'), { exposure: .9, fov: 30, co: 0 });
-
-const show = (sel, at, d = .55) => tl.fromTo(sel, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: d, ease: 'power2.out', immediateRender: false }, at);
-const hide = (sel, at, d = .45) => tl.fromTo(sel, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -22, duration: d, ease: 'power1.in', immediateRender: false }, at);
-const cam = (k, at, d, ease) => W && tl.to(S, { ...shot(k), duration: d, ease: ease || 'power2.inOut' }, at);
-const pod = (id, props, at, d = 1.2, ease) => W && tl.to(P[id], { ...props, duration: d, ease: ease || 'power2.inOut' }, at);
-const word = (sel) => $$(sel).forEach((el) => { el.innerHTML = el.innerHTML.replace(/(<em>.*?<\/em>|[^\s<]+)/g, '<span class="wd">$1</span>'); });
-word('.say');
-const sayIn = (beat, at) => { tl.set(beat, { autoAlpha: 1, y: 0 }, at); tl.fromTo(`${beat} .wd`, { autoAlpha: 0, y: 22, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', stagger: .05, duration: .5, ease: 'power2.out', immediateRender: false }, at); };
-
-// 1. Hero leaves, camera approaches the closed POD
-tl.addLabel('top', 0);
-tl.fromTo('.b-hero', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -60, duration: .6, ease: 'power1.in', immediateRender: false }, .25);
-cam('approach', 0, 1.8);
-sayIn('.b-say-1', .9); hide('.b-say-1', 2.0);
-
-// 2. The reveal: roof lifts, LEDs come on, the terrace lights up
-tl.addLabel('reveal', 2.2);
-cam('front', 2.2, 2.2);
-pod('signature', { roof: 1 }, 2.4, 1.8, 'power2.inOut');
-pod('signature', { lights: 1 }, 3.0, 1.1, 'power1.inOut');
-W && tl.to(S, { garden: 1, duration: 1.4, ease: 'power1.inOut' }, 3.1);
-sayIn('.b-say-2', 3.3); hide('.b-say-2', 4.4);
-
-// 3. Tour along the counter, labels pinned to the model
-tl.addLabel('tour', 4.5);
-cam('tourA', 4.5, 1.0);
-cam('tourB', 5.5, 2.2, 'sine.inOut');
-pod('signature', { flame: 1 }, 5.4, .8);
-W && tl.to(S, { co: 1, duration: .5, ease: 'power1.out' }, 5.0);
-show('.b-tour', 5.1); hide('.b-tour', 7.2);
-W && tl.to(S, { co: 0, duration: .4, ease: 'power1.in' }, 7.2);
-
-// 4. Close it
-tl.addLabel('close', 7.4);
-cam('back', 7.4, 1.8);
-pod('signature', { roof: 0, flame: 0 }, 7.6, 1.5);
-pod('signature', { lights: .35 }, 8.2, .9);
-sayIn('.b-say-3', 8.0); hide('.b-say-3', 9.0);
-
-// 5. Facts
-cam('facts', 9.1, 1.4);
-show('.b-facts', 9.6); hide('.b-facts', 10.9);
-
-// 6. The range: two more PODs rise through the terrace, roofs open in a cascade
-tl.addLabel('range', 11.0);
-W && tl.to(S, { row: 1, duration: 1.7, ease: 'power3.inOut' }, 11.0);
-cam('wide', 11.0, 2.0);
-pod('premium', { roof: 1, lights: 1 }, 12.2, 1.2);
-pod('signature', { roof: 1, lights: 1 }, 12.45, 1.2);
-pod('exclusive', { roof: 1, lights: 1 }, 12.7, 1.2);
-show('.b-range', 12.0); tl.addLabel('rangeText', 12.6); hide('.b-range', 13.7);
-
-// 7. Premium, Signature, Exclusive
-const countUp = (card) => $$(`${card} [data-n]`).forEach((b) => { const n = +b.dataset.n; const o = { v: n * .6 }; gsap.to(o, { v: n, duration: 1.1, ease: 'power3.out', onUpdate: () => { b.textContent = Math.round(o.v); } }); });
-tl.addLabel('premium', 13.8);
-cam('premium', 13.8, 1.6);
-show('[data-beat="premium"]', 14.9); tl.call(countUp, ['[data-beat="premium"]'], 15.0); hide('[data-beat="premium"]', 16.3);
-
-tl.addLabel('signature', 16.4);
-cam('signature', 16.4, 1.6);
-show('[data-beat="signature"]', 17.4); tl.call(countUp, ['[data-beat="signature"]'], 17.5);
-W && tl.set(P.signature, { hue: 0 }, 17.6);
-pod('signature', { hue: 1.35 }, 17.6, 1.2, 'none');
-W && tl.set(P.signature, { hue: -1 }, 18.85);
-hide('[data-beat="signature"]', 18.9);
-
-tl.addLabel('exclusive', 19.0);
-cam('exclusive', 19.0, 1.6);
-show('[data-beat="exclusive"]', 20.0); tl.call(countUp, ['[data-beat="exclusive"]'], 20.1); hide('[data-beat="exclusive"]', 21.4);
-
-// 8. Colors, live on the Signature
-tl.addLabel('colors', 21.5);
-cam('colors', 21.5, 1.6);
-W && tl.to(S, { row: 0, duration: 1.4, ease: 'power2.in' }, 21.5);
-show('.b-colors', 22.5);
-tl.addLabel('colorsText', 23.0);
-tl.to({}, { duration: 1.6 }, 23.0);
-
-const UNITS = tl.duration();
-const world = $('#world');
-const setWorldH = () => { world.style.setProperty('--world-h', `${Math.round(UNITS * (small() ? 52 : 58) + 100)}vh`); };
-setWorldH();
-
-/* Chapter rail and progress */
-const rail = $('.rail'), railItems = $$('.rail li'), prog = $('#progress');
-const chapter = (t) => t < tl.labels.range ? 0 : t < tl.labels.colors ? 1 : 2;
-let lastCh = -1;
-
-const master = ST.create({
-  trigger: world, start: 'top top', end: 'bottom bottom', animation: tl, scrub: reduce ? true : .7,
-  onUpdate: (self) => {
-    prog.style.transform = `scaleX(${self.progress})`;
-    const t = self.progress * UNITS;
-    rail.classList.toggle('on', t > .6);
-    const ch = chapter(t);
-    if (ch !== lastCh){ railItems.forEach((li, i) => li.classList.toggle('on', i === ch)); lastCh = ch; }
-    $('.b-colors').style.pointerEvents = t > tl.labels.colors + 1 ? 'auto' : 'none';
+  /* ---------- smooth scroll ---------- */
+  let lenis = null;
+  if (!reduce) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
   }
-});
-// Stop rendering once the film has scrolled away
-ST.create({ trigger: world, start: 'top bottom', end: 'bottom top', onToggle: (self) => { if (!W) return; self.isActive ? W.start() : W.stop(); } });
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
-/* Labels pinned to the model */
-const cos = $$('.co').map((el) => ({ el, pod: el.dataset.pod, a: el.dataset.anchor }));
-if (W){
-  W.onFrame = () => {
-    const op = Math.max(0, Math.min(1, S.co));
-    cos.forEach(({ el, pod, a }) => {
-      if (op < .01){ el.style.visibility = 'hidden'; return; }
-      const p = W.project(pod, a);
-      el.style.visibility = p.visible ? 'visible' : 'hidden';
-      el.style.opacity = op;
-      el.style.transform = `translate3d(${p.x - 4}px, ${p.y - 4}px, 0)`;
-    });
+  const goTo = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: id === 'top' ? 0 : -20, duration: 1.4 });
+    else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   };
-  W.run();
-}
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-go]');
+    if (!a) return;
+    e.preventDefault();
+    closeMenu();
+    goTo(a.dataset.go);
+  });
 
-/* ---------- Colors ---------- */
-const chosen = { pod: 'grey', doors: 'grey', counter: 'grey' };
-const NAME = { grey: 'Anthracite Grey', white: 'White' };
-$$('.sw-group').forEach((g) => g.addEventListener('click', (e) => {
-  const b = e.target.closest('.sw'); if (!b) return;
-  const part = g.dataset.part, shade = b.dataset.shade;
-  chosen[part] = shade;
-  $$('.sw', g).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  if (W) W.setColor(part, shade);
-  $('#swCaption').textContent = `${NAME[chosen.pod]} POD, ${NAME[chosen.doors]} cabinet doors, ${NAME[chosen.counter]} countertop.`;
-}));
+  /* ---------- nav ---------- */
+  const nav = $('#nav'), burger = $('#burger'), menu = $('#menu');
+  function closeMenu() { if (!menu.hidden) { menu.hidden = true; burger.setAttribute('aria-expanded', 'false'); } }
+  burger.addEventListener('click', () => {
+    const open = menu.hidden;
+    menu.hidden = !open;
+    burger.setAttribute('aria-expanded', String(open));
+  });
+  let lastY = 0;
+  ScrollTrigger.create({
+    start: 0, end: 'max',
+    onUpdate: (self) => {
+      const y = self.scroll();
+      const down = y > lastY && y > window.innerHeight * 0.6;
+      nav.classList.toggle('is-hidden', down && menu.hidden);
+      lastY = y;
+    }
+  });
 
-/* ---------- Navigation ---------- */
-const labelY = (label) => master.start + (tl.labels[label] / UNITS) * (master.end - master.start);
-const TARGET = { top: () => 0, range: () => labelY('rangeText'), colors: () => labelY('colorsText') + 40 };
-$$('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
-  const k = a.dataset.go; e.preventDefault();
-  const y = TARGET[k] ? TARGET[k]() : $('#' + k).getBoundingClientRect().top + scrollY - (k === 'launch' ? 0 : 40);
-  if (a.dataset.pick) $('#podSelect').value = a.dataset.pick;
-  closeMenu();
-  scrollTo(y);
-}));
-const hdr = $('#hdr'), menuBtn = $('#menuBtn');
-const closeMenu = () => { hdr.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); };
-menuBtn.addEventListener('click', () => { const o = !hdr.classList.contains('open'); hdr.classList.toggle('open', o); menuBtn.setAttribute('aria-expanded', String(o)); });
+  /* ---------- hero: line drawing reveals into the photo ---------- */
+  const photo = $('#heroPhoto'), lines = $('#heroLines'), copy = $('#heroCopy');
+  if (reduce) {
+    photo.style.setProperty('--rv', 120);
+    lines.style.opacity = 0;
+  } else {
+    const intro = gsap.timeline({ delay: 0.15 });
+    intro.fromTo(lines, { '--ld': 0 }, { '--ld': 115, duration: 2.2, ease: 'power2.inOut' })
+         .from(copy.children, { y: 26, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, 0.2);
 
-/* Header colour follows the section under it */
-$$('[data-theme]').forEach((sec) => ST.create({
-  trigger: sec, start: 'top 40px', end: 'bottom 40px',
-  onToggle: (self) => {
-    if (!self.isActive) return;
-    const light = sec.dataset.theme === 'light';
-    hdr.classList.toggle('light', light); hdr.classList.toggle('solid-dark', !light);
+    const ht = gsap.timeline({
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6 }
+    });
+    ht.to('#heroCue', { opacity: 0, duration: 0.08 }, 0)
+      .fromTo(photo, { '--rv': 0 }, { '--rv': 125, ease: 'none', duration: 0.62 }, 0.04)
+      .to(lines, { opacity: 0, ease: 'none', duration: 0.22 }, 0.5)
+      .to('#heroStage', { scale: 1.06, yPercent: -2, ease: 'none', duration: 1, transformOrigin: '50% 70%' }, 0)
+      .to(copy, { y: -60, opacity: 0, ease: 'power1.in', duration: 0.3 }, 0.7);
   }
-}));
-ST.create({ trigger: world, start: 'top top', end: 'bottom 40px', onToggle: (self) => { if (self.isActive){ hdr.classList.remove('light', 'solid-dark'); } } });
 
-/* ---------- Page sections ---------- */
-if (!reduce){
-  ST.batch('.rv', { start: 'top 88%', once: true, onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: .08 }) });
-  gsap.from('.tbl tbody tr', { scrollTrigger: { trigger: '.tbl', start: 'top 80%' }, autoAlpha: 0, x: -24, duration: .8, ease: 'power3.out', stagger: .06 });
-  // delivery line draws as you scroll
-  const steps = $$('.step');
-  ST.create({ trigger: '#steps', start: 'top 80%', end: 'bottom 55%', scrub: true, onUpdate: (s) => steps.forEach((el, i) => el.style.setProperty('--p', Math.max(0, Math.min(1, s.progress * 3 - i)))) });
-  gsap.from('.num48', { scrollTrigger: { trigger: '#delivery', start: 'top 70%' }, textContent: 0, duration: 1.6, ease: 'power2.out', snap: { textContent: 1 } });
-  // story image opens and drifts
-  gsap.to('.north-img', { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.north-img', start: 'top 90%', end: 'top 30%', scrub: true } });
-  gsap.fromTo('.north-img img', { yPercent: -8 }, { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.north-img', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.fromTo('#marquee', { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.fromTo('.launch-bg', { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '#launch', start: 'top bottom', end: 'bottom top', scrub: true } });
-} else {
-  $$('.rv').forEach((el) => { el.style.opacity = 1; el.style.transform = 'none'; });
-  $('.north-img').style.clipPath = 'none';
-}
+  /* ---------- statement pill image ---------- */
+  if (!reduce) {
+    gsap.fromTo('#pillImg', { width: 0 }, {
+      width: '2.3em', ease: 'none',
+      scrollTrigger: { trigger: '.statement-h', start: 'top 85%', end: 'top 45%', scrub: 0.6 }
+    });
+  }
 
-/* ---------- Launch form (front end only: connect to the email platform before launch) ---------- */
-const form = $('#form'), msg = $('#formMsg');
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const name = form.first_name, email = form.email;
-  const okName = name.value.trim().length > 0, okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
-  name.closest('.fld').classList.toggle('err', !okName); email.closest('.fld').classList.toggle('err', !okEmail);
-  if (!okName || !okEmail){ msg.textContent = 'Please add your first name and a valid email.'; return; }
-  form.classList.add('sent');
-  msg.textContent = `Thank you, ${name.value.trim()}. You're on the list.`;
-  form.querySelector('button').disabled = true;
-});
+  /* ---------- film: frames scrubbed by scroll ---------- */
+  const canvas = $('#filmCanvas'), ctx = canvas.getContext('2d');
+  const FRAMES = 61, frames = new Array(FRAMES);
+  let current = -1, wanted = 0;
+  const src = (i) => `assets/media/film/f${String(i + 1).padStart(3, '0')}.webp`;
+  function sizeCanvas() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    current = -1; draw(wanted);
+  }
+  function draw(i) {
+    wanted = i;
+    // nearest loaded frame
+    let k = i;
+    while (k >= 0 && !(frames[k] && frames[k].complete && frames[k].naturalWidth)) k--;
+    if (k < 0 || k === current) return;
+    const img = frames[k], cw = canvas.width, ch = canvas.height;
+    const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    current = k;
+  }
+  function load(i) {
+    if (frames[i]) return;
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => { if (i <= wanted) { current = -1; draw(wanted); } };
+    im.src = src(i);
+    frames[i] = im;
+  }
+  load(0);
+  // load the rest once the page is idle
+  const loadAll = () => { for (let i = 1; i < FRAMES; i++) load(i); };
+  ('requestIdleCallback' in window) ? requestIdleCallback(loadAll, { timeout: 1500 }) : setTimeout(loadAll, 800);
+  sizeCanvas();
+  window.addEventListener('resize', () => { clearTimeout(sizeCanvas.t); sizeCanvas.t = setTimeout(sizeCanvas, 150); });
 
-/* ---------- Intro ---------- */
-function intro(){
-  progress(1);
-  setTimeout(() => $('#loader').classList.add('done'), 350);
-  setTimeout(() => $('#loader')?.remove(), 1600);
-  if (W) gsap.to(S, { intro: 1, duration: reduce ? .01 : 3.6, ease: 'none', delay: .2 });
-  const d = reduce ? 0 : 1;
-  gsap.from('.hero-title .w', { yPercent: 110, duration: 1.4 * d, ease: 'power4.out', stagger: .12, delay: 1.3 * d });
-  gsap.from('.b-hero .tag, .scroll-cue', { autoAlpha: 0, y: 14, duration: 1 * d, ease: 'power2.out', delay: 2.1 * d, stagger: .15 });
-  gsap.from('.hdr', { autoAlpha: 0, duration: 1.2 * d, ease: 'power2.out', delay: 2.3 * d });
-}
-gsap.set('.b-hero', { autoAlpha: 1 });
-const ready = Promise.all([document.fonts ? document.fonts.ready : null, new Promise((r) => setTimeout(r, 400))]);
-ready.then(() => { ST.refresh(); requestAnimationFrame(() => requestAnimationFrame(intro)); });
+  const steps = $$('.fstep'), idx = $$('#filmIndex li'), bar = $('#filmBar');
+  let stepOn = 0;
+  const setStep = (n) => {
+    if (n === stepOn) return;
+    stepOn = n;
+    steps.forEach((s, i) => s.classList.toggle('is-on', i === n));
+    idx.forEach((s, i) => s.classList.toggle('is-on', i === n));
+  };
+  if (reduce) {
+    const show = () => draw(FRAMES - 1);
+    window.addEventListener('load', () => { loadAll(); setTimeout(show, 600); });
+  } else {
+    ScrollTrigger.create({
+      trigger: '.film', start: 'top top', end: 'bottom bottom', scrub: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        draw(Math.min(FRAMES - 1, Math.round(p * (FRAMES - 1))));
+        bar.style.transform = `scaleX(${p})`;
+        setStep(p < 0.34 ? 0 : p < 0.67 ? 1 : 2);
+      }
+    });
+  }
 
-addEventListener('resize', () => { setWorldH(); ST.refresh(); });
-if (location.hash){ history.replaceState(null, '', location.pathname); }
+  /* ---------- range: cards carousel + details ---------- */
+  const PODS = {
+    premium: {
+      n: 'POD 1', name: 'Premium', tag: 'Compact. Functional. Timeless.', img: 'assets/media/card-lines.webp', sketch: true,
+      feat: ['Short-height enclosure', 'Manual opening', '2 cabinets', 'Sink', 'BBQ', 'Fridge'],
+      dims: [['Length', '260 cm', 'about 8 ft 6 in'], ['Kitchen', '230 cm', 'about 7 ft 6 in'], ['Depth', '92 cm', 'about 3 ft']]
+    },
+    signature: {
+      n: 'POD 2', name: 'Signature', tag: 'More features. More moments.', img: 'assets/media/card-signature.webp',
+      feat: ['Full-height enclosure', 'Electronic opening', 'LED lighting, white or RGB', 'Exhaust fan', '3 cabinets', 'Sink, BBQ and fridge'],
+      dims: [['Length', '260 cm', 'about 8 ft 6 in'], ['Kitchen', '230 cm', 'about 7 ft 6 in'], ['Height', '235 cm', 'about 7 ft 9 in'], ['Depth', '92 cm', 'about 3 ft']]
+    },
+    exclusive: {
+      n: 'POD 3', name: 'Exclusive', tag: 'More space. More features. More together.', img: 'assets/media/card-lines.webp', sketch: true,
+      feat: ['Full-height enclosure', 'Electronic opening', 'LED lighting, white or RGB', 'Exhaust fan', '4 cabinets', 'Bluetooth speakers', 'Sink, BBQ and fridge'],
+      dims: [['Length', '320 cm', 'about 10 ft 6 in'], ['Kitchen', '290 cm', 'about 9 ft 6 in'], ['Height', '235 cm', 'about 7 ft 9 in'], ['Depth', '92 cm', 'about 3 ft']]
+    }
+  };
+  const cardsEl = $('#cards'), cards = $$('.card', cardsEl), listLinks = $$('#rangeList a');
+  const prev = $('#cardsPrev'), next = $('#cardsNext');
+  const cardStep = () => cards[1].offsetLeft - cards[0].offsetLeft;
+  const activeCard = () => Math.round(cardsEl.scrollLeft / cardStep());
+  const setActive = (i) => listLinks.forEach((a, k) => a.classList.toggle('is-on', k === i));
+  const updNav = () => {
+    const max = cardsEl.scrollWidth - cardsEl.clientWidth - 4;
+    prev.disabled = cardsEl.scrollLeft <= 4;
+    next.disabled = cardsEl.scrollLeft >= max;
+    if (max > 4) setActive(activeCard());
+  };
+  prev.addEventListener('click', () => cardsEl.scrollBy({ left: -cardStep(), behavior: 'smooth' }));
+  next.addEventListener('click', () => cardsEl.scrollBy({ left: cardStep(), behavior: 'smooth' }));
+  cardsEl.addEventListener('scroll', updNav, { passive: true });
+  window.addEventListener('resize', updNav);
+  updNav(); setActive(1);
+  cards.forEach((c, i) => c.addEventListener('mouseenter', () => setActive(i)));
+  listLinks.forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const i = +a.dataset.card;
+    cardsEl.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: 'smooth' });
+    setActive(i);
+  }));
+
+  const drawer = $('#drawer'), drawerBody = $('#drawerBody');
+  function openDrawer(key) {
+    const p = PODS[key];
+    drawerBody.innerHTML = '';
+    const fig = document.createElement('div');
+    fig.className = 'drawer-img' + (p.sketch ? ' is-sketch' : '');
+    const im = document.createElement('img'); im.src = p.img; im.alt = p.name + ' POD';
+    fig.append(im);
+    const c = document.createElement('div'); c.className = 'drawer-c';
+    const n = document.createElement('p'); n.className = 'num'; n.textContent = p.n + (p.sketch ? ' · Photo coming soon' : '');
+    const h = document.createElement('h3'); h.id = 'drawerTitle'; h.textContent = p.name;
+    const t = document.createElement('p'); t.className = 'tagline'; t.textContent = p.tag;
+    const ul = document.createElement('ul'); ul.className = 'feat';
+    p.feat.forEach(f => { const li = document.createElement('li'); li.textContent = f; ul.append(li); });
+    const dl = document.createElement('dl'); dl.className = 'dims';
+    p.dims.forEach(([k, v, s]) => {
+      const d = document.createElement('div');
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      const sm = document.createElement('small'); sm.textContent = s; dd.append(sm);
+      d.append(dt, dd); dl.append(d);
+    });
+    const cta = document.createElement('a'); cta.href = '#launch'; cta.className = 'pill pill-dark';
+    cta.textContent = 'Get first access to ' + p.name;
+    cta.addEventListener('click', (e) => { e.preventDefault(); $('#podSelect').value = p.name; closeDrawer(); setTimeout(() => goTo('launch'), 350); });
+    const note = document.createElement('p'); note.className = 'fine';
+    note.textContent = 'Dimensions are approximate. Final specifications and pricing will be published at launch.';
+    c.append(n, h, t, ul, dl, cta, note);
+    drawerBody.append(fig, c);
+    drawer.showModal();
+    lenis && lenis.stop();
+    requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.add('is-in')));
+  }
+  function closeDrawer() {
+    drawer.classList.remove('is-in');
+    setTimeout(() => { drawer.close(); lenis && lenis.start(); }, reduce ? 0 : 450);
+  }
+  $$('[data-details]').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.details)));
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  drawer.addEventListener('cancel', (e) => { e.preventDefault(); closeDrawer(); });
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
+
+  /* ---------- customiser ---------- */
+  // image index by POD color / doors / countertop (g = Anthracite Grey, w = White)
+  const COMBO = { gwg: 0, ggg: 1, gww: 2, ggw: 3, www: 4, wwg: 5, wgg: 6, wgw: 7 };
+  const NAME = { g: 'Anthracite Grey', w: 'White' };
+  const ADDONS = [
+    { id: 'zip', name: 'Zip screen', d: 'Closes the front of the POD in place of the roof door.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
+    { id: 'ledw', name: 'LED kit, warm white', d: 'Included on Signature and Exclusive.', s: { premium: 'add', signature: 'inc', exclusive: 'inc' } },
+    { id: 'ledrgb', name: 'LED kit, RGB', d: 'Included on Signature and Exclusive.', s: { premium: 'add', signature: 'inc', exclusive: 'inc' } },
+    { id: 'open', name: 'Electronic opening', d: 'Upgrade for Premium. Included on Signature and Exclusive.', s: { premium: 'add', signature: 'inc', exclusive: 'inc' } },
+    { id: 'spk', name: 'Speaker kit', d: 'Bluetooth speakers. Included on Exclusive.', s: { premium: 'na', signature: 'add', exclusive: 'inc' } },
+    { id: 'tools', name: 'BBQ tool kit', d: 'The tools for the grill, in a case.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
+    { id: 'lamp', name: 'Solar lamp', d: 'Lantern light with no wiring.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
+    { id: 'plant', name: 'Faux plant', d: 'Green that never needs watering.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
+    { id: 'mat', name: 'Soft working mat', d: 'A forgiving surface for prep.', s: { premium: 'add', signature: 'add', exclusive: 'add' } }
+  ];
+  const POD_NAME = { premium: 'Premium', signature: 'Signature', exclusive: 'Exclusive' };
+  const st = { pod: 'signature', frame: 'g', doors: 'w', top: 'g', add: new Set() };
+  const stack = $('#buildStack'), addonsEl = $('#addons');
+  const desc = document.createElement('p'); desc.className = 'ad-desc'; desc.setAttribute('aria-live', 'polite');
+  addonsEl.after(desc);
+
+  const imgs = { 0: $('img', stack) };
+  function showImage(i) {
+    let im = imgs[i];
+    const swap = () => $$('img', stack).forEach(x => x.classList.toggle('is-on', x === im));
+    if (!im) {
+      im = new Image(); im.alt = ''; im.dataset.i = i; im.width = 1800; im.height = 1005;
+      im.src = `assets/media/pod-${i}.webp`;
+      imgs[i] = im; stack.append(im);
+      im.decode ? im.decode().then(swap, swap) : (im.onload = swap);
+    } else swap();
+  }
+  const preloadColours = () => { for (let i = 1; i < 8; i++) { const p = new Image(); p.src = `assets/media/pod-${i}.webp`; } };
+  ScrollTrigger.create({ trigger: '#build', start: 'top 160%', once: true, onEnter: preloadColours });
+
+  function renderAddons() {
+    addonsEl.innerHTML = '';
+    ADDONS.forEach(a => {
+      const s = a.s[st.pod];
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ad'; b.dataset.id = a.id;
+      b.textContent = a.name;
+      if (s === 'inc') {
+        st.add.delete(a.id);
+        b.classList.add('is-inc'); b.setAttribute('aria-disabled', 'true');
+        const em = document.createElement('em'); em.textContent = 'Included'; b.append(' ', em);
+      } else if (s === 'na') {
+        st.add.delete(a.id);
+        b.disabled = true; b.title = 'Not available on ' + POD_NAME[st.pod];
+      } else {
+        b.setAttribute('aria-pressed', String(st.add.has(a.id)));
+      }
+      b.addEventListener('mouseenter', () => { desc.textContent = a.d; });
+      b.addEventListener('focus', () => { desc.textContent = a.d; });
+      b.addEventListener('click', () => {
+        if (s !== 'add') { desc.textContent = s === 'inc' ? `${a.name} is included on ${POD_NAME[st.pod]}.` : a.d; return; }
+        st.add.has(a.id) ? st.add.delete(a.id) : st.add.add(a.id);
+        b.setAttribute('aria-pressed', String(st.add.has(a.id)));
+        desc.textContent = a.d;
+        update();
+      });
+      li.append(b); addonsEl.append(li);
+    });
+  }
+  function summary() {
+    const extras = ADDONS.filter(a => st.add.has(a.id)).map(a => a.name);
+    return `${POD_NAME[st.pod]}, ${NAME[st.frame]} POD, ${NAME[st.doors]} doors, ${NAME[st.top]} countertop` +
+      (extras.length ? `. Add-ons: ${extras.join(', ')}.` : '.');
+  }
+  function update() {
+    showImage(COMBO[st.frame + st.doors + st.top]);
+    $('#buildCap').textContent = `${NAME[st.frame]} POD, ${NAME[st.doors]} doors, ${NAME[st.top]} countertop`;
+    $$('.opt[data-part]').forEach(o => { $('[data-val]', o).textContent = NAME[st[o.dataset.part]]; });
+    const n = st.add.size;
+    $('#addonCount').textContent = n ? `${n} selected` : 'None selected';
+    $('#buildSum').textContent = summary();
+  }
+  $$('.opt[data-part]').forEach(o => {
+    const part = o.dataset.part;
+    $$('.sw', o).forEach(b => b.addEventListener('click', () => {
+      st[part] = b.dataset.v;
+      $$('.sw', o).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      update();
+    }));
+  });
+  $$('#segPod button').forEach(b => b.addEventListener('click', () => {
+    st.pod = b.dataset.pod;
+    $$('#segPod button').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    renderAddons(); update();
+  }));
+  // arrow keys inside radio groups
+  $$('[role="radiogroup"]').forEach(g => g.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const r = $$('[role="radio"]', g), i = r.findIndex(x => x.getAttribute('aria-checked') === 'true');
+    const n = r[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + r.length) % r.length];
+    e.preventDefault(); n.focus(); n.click();
+  }));
+  renderAddons(); update();
+
+  $('#saveBuild').addEventListener('click', () => {
+    $('#podSelect').value = POD_NAME[st.pod];
+    $('#formBuild').hidden = false;
+    $('#formBuildTxt').textContent = summary();
+    $('#buildField').value = summary();
+    goTo('launch');
+    setTimeout(() => { const f = $('#form input[name="first_name"]'); f && f.focus({ preventScroll: true }); }, 1400);
+  });
+
+  /* ---------- north: card grows to full screen ---------- */
+  if (!reduce) {
+    const start = () => mobile() ? 'inset(18vh 6vw round 24px)' : 'inset(14vh 14vw round 32px)';
+    const nt = gsap.timeline({
+      scrollTrigger: { trigger: '.north', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true }
+    });
+    nt.fromTo('#northFrame', { clipPath: start }, { clipPath: 'inset(0vh 0vw round 0px)', ease: 'none', duration: 0.6 }, 0)
+      .fromTo('#northFrame img', { scale: 1.15 }, { scale: 1, ease: 'none', duration: 1 }, 0)
+      .fromTo('#northCopy', { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.3 }, 0.35);
+  }
+
+  /* ---------- reveals ---------- */
+  if (!reduce) {
+    ScrollTrigger.batch('[data-rv]', {
+      start: 'top 88%', once: true,
+      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.09, overwrite: true })
+    });
+    gsap.from('#tbl tbody tr', {
+      opacity: 0, y: 16, duration: 0.7, ease: 'power2.out', stagger: 0.06,
+      scrollTrigger: { trigger: '#tbl', start: 'top 80%', once: true }
+    });
+    gsap.from('.cards .card', {
+      opacity: 0, y: 60, duration: 1.1, ease: 'power3.out', stagger: 0.12,
+      scrollTrigger: { trigger: '#cards', start: 'top 85%', once: true }
+    });
+  }
+
+  /* ---------- forms (front end only) ---------- */
+  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  $('#stayForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = $('#stayEmail'), msg = $('#stayMsg');
+    if (!emailOk(inp.value.trim())) { inp.setAttribute('aria-invalid', 'true'); msg.textContent = 'Please enter a valid email address.'; inp.focus(); return; }
+    inp.removeAttribute('aria-invalid');
+    msg.textContent = "Thank you. We'll keep you posted on the launch.";
+    e.target.reset();
+  });
+  $('#form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target, msg = $('#formMsg');
+    const name = f.first_name.value.trim(), email = f.email.value.trim();
+    let bad = null;
+    f.first_name.setAttribute('aria-invalid', String(!name)); if (!name) bad = f.first_name;
+    const eb = !emailOk(email); f.email.setAttribute('aria-invalid', String(eb)); if (eb && !bad) bad = f.email;
+    if (bad) { msg.textContent = 'Please add your first name and a valid email address.'; bad.focus(); return; }
+    msg.textContent = `Thank you, ${name}. You're on the list.`;
+    f.reset(); $('#formBuild').hidden = true;
+  });
+
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+})();

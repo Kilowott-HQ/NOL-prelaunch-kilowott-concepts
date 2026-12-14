@@ -1,223 +1,278 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOL Nordic Outdoor Living | Launching soon</title>
 <meta name="description" content="A NOL POD is a complete outdoor kitchen in one enclosure. Grill, sink, fridge and storage under a roof that opens when you cook and closes when you're done. Join the launch list.">
-<!-- Concept hosted for review: keep it out of search results. -->
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0d0f12">
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#cde3f5">
+<link rel="icon" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/media/hero-lines.webp">
+<link rel="preload" as="image" href="assets/media/hero-photo.webp">
 <link rel="stylesheet" href="assets/vendor/lenis.css">
 <link rel="stylesheet" href="assets/css/site.css">
-<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 </head>
 <body>
 
-<!-- Loader -->
-<div class="loader" id="loader" aria-hidden="true">
-  <img src="assets/img/nol-lockup-white.png" alt="" class="loader-logo">
-  <div class="loader-bar"><span id="loaderBar"></span></div>
-</div>
+<a class="skip" href="#main">Skip to content</a>
 
-<!-- Header -->
-<header class="hdr" id="hdr">
-  <div class="hdr-in">
-    <a href="#top" class="hdr-logo" data-go="top" aria-label="NOL Nordic Outdoor Living, back to top"><img class="logo-w" src="assets/img/nol-wordmark-white.png" alt="NOL Nordic Outdoor Living"><img class="logo-b" src="assets/img/nol-wordmark-black.png" alt=""></a>
-    <nav class="hdr-nav" aria-label="Main">
+<!-- Floating pill navigation -->
+<header class="nav" id="nav">
+  <div class="nav-pill">
+    <a href="#top" class="nav-logo" data-go="top" aria-label="NOL home"><img src="assets/img/nol-wordmark-black.png" alt="NOL"></a>
+    <nav class="nav-links" aria-label="Main">
       <a href="#range" data-go="range">The PODs</a>
-      <a href="#colors" data-go="colors">Colors</a>
+      <a href="#build" data-go="build">Customise</a>
       <a href="#delivery" data-go="delivery">Delivery</a>
       <a href="#faq" data-go="faq">FAQ</a>
     </nav>
-    <a href="#launch" class="btn btn-sm" data-go="launch">Join the launch list</a>
-    <button class="hdr-menu" id="menuBtn" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><span></span><span></span></button>
+    <a href="#launch" class="pill pill-dark nav-cta" data-go="launch">Join the list</a>
+    <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
   </div>
-  <nav class="mnav" id="mnav" aria-label="Mobile">
+  <div class="menu" id="menu" hidden>
     <a href="#range" data-go="range">The PODs</a>
-    <a href="#colors" data-go="colors">Colors</a>
-    <a href="#addons" data-go="addons">Add-ons</a>
+    <a href="#build" data-go="build">Customise</a>
+    <a href="#compare" data-go="compare">Compare</a>
     <a href="#delivery" data-go="delivery">Delivery</a>
     <a href="#faq" data-go="faq">FAQ</a>
-    <a href="#launch" data-go="launch">Join the launch list</a>
-  </nav>
+    <a href="#launch" class="pill pill-dark" data-go="launch">Join the launch list</a>
+  </div>
 </header>
 
-<!-- The 3D film: a fixed canvas behind a long scroll -->
-<canvas id="gl" aria-hidden="true"></canvas>
-<div class="gl-fallback" aria-hidden="true"></div>
+<main id="main">
 
-<main id="top">
-  <section class="world" id="world" aria-label="The NOL POD">
-    <div class="stage" id="stage">
-      <div class="vignette"></div>
-
-      <!-- Hero -->
-      <div class="beat b-hero" data-beat="hero">
-        <p class="tag">Launching soon</p>
-        <h1 class="hero-title">
-          <span class="ln"><span class="w">Cook.</span></span>
-          <span class="ln"><span class="w">Gather.</span></span>
-          <span class="ln"><em class="w">Escape.</em></span>
-        </h1>
-        <div class="scroll-cue"><span class="scroll-line"></span>Scroll to open</div>
+  <!-- HERO: line drawing reveals into the photo -->
+  <section class="hero" id="top">
+    <div class="hero-pin">
+      <div class="hero-stage" id="heroStage">
+        <img class="hero-photo" id="heroPhoto" src="assets/media/hero-photo.webp" alt="A NOL POD outdoor kitchen with the roof open: white cabinet doors, stainless grill, sink and a glass-door fridge" width="2400" height="1340" fetchpriority="high">
+        <img class="hero-lines" id="heroLines" src="assets/media/hero-lines.webp" alt="" width="2400" height="1340" aria-hidden="true">
       </div>
-
-      <!-- Intro, one sentence at a time -->
-      <div class="beat b-say b-say-1" data-beat="say1">
-        <p class="say">A NOL POD is a complete <em>outdoor kitchen</em> in one enclosure.</p>
-      </div>
-      <div class="beat b-say b-say-2" data-beat="say2">
-        <p class="say">Grill, sink, fridge and storage sit under a roof that <em>opens when you cook</em></p>
-      </div>
-      <div class="beat b-tour" data-beat="tour">
-        <p class="eyebrow">All in one</p>
-        <p class="say-sm">Sink, BBQ and fridge in every POD.</p>
-      </div>
-      <div class="beat b-say b-say-3" data-beat="say3">
-        <p class="say">and <em>closes</em> when you're done.</p>
-      </div>
-      <div class="beat b-facts" data-beat="facts">
-        <div class="facts-copy">
-          <p class="say-sm">Delivered free, white glove, to the 48 contiguous states.</p>
-          <div class="ctas">
-            <a href="#launch" class="btn btn-light" data-go="launch">Join the launch list</a>
-            <a href="#range" class="link link-light" data-go="range">See the three PODs</a>
-          </div>
+      <div class="hero-copy" id="heroCopy">
+        <p class="eyebrow"><span class="ey-a">Nordic Outdoor Living</span> <span class="dot"></span> Launching soon</p>
+        <h1 class="hero-h">Cook. Gather. <span class="mute">Escape.</span></h1>
+        <p class="hero-sub">A complete outdoor kitchen in one enclosure.</p>
+        <div class="hero-ctas">
+          <a href="#launch" class="pill pill-dark" data-go="launch">Join the launch list <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a href="#range" class="pill pill-ghost" data-go="range">See the PODs</a>
         </div>
-        <ul class="facts">
-          <li><b>3 PODs</b><span>Premium, Signature and Exclusive.</span></li>
-          <li><b>All in one</b><span>Sink, BBQ and fridge in every POD.</span></li>
-          <li><b>2 colors</b><span>Anthracite Grey or White, inside and out.</span></li>
-          <li><b>Free delivery</b><span>White glove, to the 48 contiguous states.</span></li>
-        </ul>
       </div>
-
-      <!-- The range -->
-      <div class="beat b-range" data-beat="range">
-        <p class="eyebrow">The range</p>
-        <h2 class="h2">Three PODs. Outdoor living, reimagined.</h2>
-        <p class="body">Every POD comes with a sink, a BBQ and a fridge built in. The three steps differ in height, how the roof opens, lighting, and how much storage you get.</p>
-      </div>
-
-      <article class="beat card card-r" data-beat="premium" data-pod="premium">
-        <p class="eyebrow">POD 1</p>
-        <h3 class="card-h">Premium</h3>
-        <p class="card-tag">Compact. Functional. Timeless.</p>
-        <ul class="feat">
-          <li>Short-height enclosure</li><li>Manual opening</li>
-          <li>2 cabinets</li><li>Sink</li>
-          <li>BBQ</li><li>Fridge</li>
-        </ul>
-        <dl class="dims">
-          <div><dt>Length</dt><dd><b data-n="260">260</b> cm<small>about 8 ft 6 in</small></dd></div>
-          <div><dt>Kitchen</dt><dd><b data-n="230">230</b> cm<small>about 7 ft 6 in</small></dd></div>
-          <div><dt>Depth</dt><dd><b data-n="92">92</b> cm<small>about 3 ft</small></dd></div>
-        </dl>
-        <a href="#launch" class="link link-light" data-go="launch" data-pick="Premium">Get first access to Premium</a>
-      </article>
-
-      <article class="beat card card-l" data-beat="signature" data-pod="signature">
-        <p class="eyebrow">POD 2</p>
-        <h3 class="card-h">Signature</h3>
-        <p class="card-tag">More features. More moments.</p>
-        <ul class="feat">
-          <li>Full-height enclosure</li><li>Electronic opening</li>
-          <li>LED lighting, white or RGB</li><li>Exhaust fan</li>
-          <li>3 cabinets</li><li>Sink, BBQ and fridge</li>
-        </ul>
-        <dl class="dims">
-          <div><dt>Length</dt><dd><b data-n="260">260</b> cm<small>about 8 ft 6 in</small></dd></div>
-          <div><dt>Kitchen</dt><dd><b data-n="230">230</b> cm<small>about 7 ft 6 in</small></dd></div>
-          <div><dt>Height</dt><dd><b data-n="235">235</b> cm<small>about 7 ft 9 in</small></dd></div>
-          <div><dt>Depth</dt><dd><b data-n="92">92</b> cm<small>about 3 ft</small></dd></div>
-        </dl>
-        <a href="#launch" class="link link-light" data-go="launch" data-pick="Signature">Get first access to Signature</a>
-      </article>
-
-      <article class="beat card card-r" data-beat="exclusive" data-pod="exclusive">
-        <p class="eyebrow">POD 3</p>
-        <h3 class="card-h">Exclusive</h3>
-        <p class="card-tag">More space. More features. More together.</p>
-        <ul class="feat">
-          <li>Full-height enclosure</li><li>Electronic opening</li>
-          <li>LED lighting, white or RGB</li><li>Exhaust fan</li>
-          <li>4 cabinets</li><li>Bluetooth speakers</li>
-          <li>Sink, BBQ and fridge</li>
-        </ul>
-        <dl class="dims">
-          <div><dt>Length</dt><dd><b data-n="320">320</b> cm<small>about 10 ft 6 in</small></dd></div>
-          <div><dt>Kitchen</dt><dd><b data-n="290">290</b> cm<small>about 9 ft 6 in</small></dd></div>
-          <div><dt>Height</dt><dd><b data-n="235">235</b> cm<small>about 7 ft 9 in</small></dd></div>
-          <div><dt>Depth</dt><dd><b data-n="92">92</b> cm<small>about 3 ft</small></dd></div>
-        </dl>
-        <a href="#launch" class="link link-light" data-go="launch" data-pick="Exclusive">Get first access to Exclusive</a>
-        <p class="note">Dimensions are approximate. Final specifications and pricing will be published at launch.</p>
-      </article>
-
-      <!-- Colors: live on the 3D POD -->
-      <div class="beat b-colors" data-beat="colors">
-        <p class="eyebrow">Colors</p>
-        <h2 class="h2">Anthracite Grey or White. Mix them your way.</h2>
-        <p class="body">Choose the color of the POD itself, then the cabinet doors and the countertop. Tap the options to see the combination.</p>
-        <div class="swatches">
-          <div class="sw-group" data-part="pod">
-            <p class="sw-h">POD color</p>
-            <div class="sw-row">
-              <button class="sw" data-shade="grey" aria-pressed="true"><i class="chip chip-grey"></i>Anthracite Grey</button>
-              <button class="sw" data-shade="white" aria-pressed="false"><i class="chip chip-white"></i>White</button>
-            </div>
-          </div>
-          <div class="sw-group" data-part="doors">
-            <p class="sw-h">Cabinet doors</p>
-            <div class="sw-row">
-              <button class="sw" data-shade="grey" aria-pressed="true"><i class="chip chip-grey"></i>Anthracite Grey</button>
-              <button class="sw" data-shade="white" aria-pressed="false"><i class="chip chip-white"></i>White</button>
-            </div>
-          </div>
-          <div class="sw-group" data-part="counter">
-            <p class="sw-h">Countertop</p>
-            <div class="sw-row">
-              <button class="sw" data-shade="grey" aria-pressed="true"><i class="chip chip-grey"></i>Anthracite Grey</button>
-              <button class="sw" data-shade="white" aria-pressed="false"><i class="chip chip-white"></i>White</button>
-            </div>
-          </div>
-        </div>
-        <p class="sw-caption" id="swCaption" aria-live="polite">Anthracite Grey POD, Anthracite Grey cabinet doors, Anthracite Grey countertop.</p>
-      </div>
-
-      <!-- Labels pinned to the model -->
-      <div class="callouts" aria-hidden="true">
-        <span class="co" data-pod="signature" data-anchor="sink"><i></i>Sink</span>
-        <span class="co" data-pod="signature" data-anchor="bbq"><i></i>BBQ</span>
-        <span class="co" data-pod="signature" data-anchor="storage"><i></i>Storage</span>
-        <span class="co" data-pod="signature" data-anchor="fridge"><i></i>Fridge</span>
-      </div>
-
-      <!-- Chapter rail -->
-      <ol class="rail" aria-hidden="true">
-        <li data-ch="0"><span>The POD</span></li>
-        <li data-ch="1"><span>The range</span></li>
-        <li data-ch="2"><span>Colors</span></li>
-      </ol>
-      <div class="progress"><span id="progress"></span></div>
+      <div class="hero-cue" id="heroCue" aria-hidden="true"><span></span>Scroll</div>
     </div>
-    <!-- anchors for the header links -->
-    <span class="anchor" id="range"></span>
-    <span class="anchor" id="colors"></span>
   </section>
 
-  <!-- Side by side -->
-  <section class="sec sec-white" id="compare" data-theme="light">
+  <!-- STATEMENT with inline pill image -->
+  <section class="statement" id="intro">
     <div class="wrap">
-      <p class="eyebrow rv">Side by side</p>
-      <h2 class="h2 rv">Which POD is yours?</h2>
-      <div class="tbl-wrap rv" data-lenis-prevent-horizontal>
-        <table class="tbl">
+      <h2 class="statement-h" data-rv>A NOL POD is a complete outdoor <span class="pill-img" id="pillImg"><img src="assets/media/pill.webp" alt="" loading="lazy"></span> kitchen in one enclosure.</h2>
+      <form class="stay" id="stayForm" novalidate data-rv>
+        <label class="sr" for="stayEmail">Email</label>
+        <input id="stayEmail" name="email" type="email" placeholder="Your email" autocomplete="email" required>
+        <button class="pill pill-dark" type="submit">Stay updated</button>
+      </form>
+      <p class="stay-msg" id="stayMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 01 FILM: pinned, scrubbed by scroll -->
+  <section class="film" id="film">
+    <div class="film-pin">
+      <div class="wrap film-grid">
+        <div class="film-copy">
+          <p class="num">(01) All in one</p>
+          <div class="film-steps" id="filmSteps">
+            <article class="fstep is-on">
+              <p class="fstep-n">Step 01 <span>/ 03</span></p>
+              <h2 class="h2">Everything in one POD.</h2>
+              <p class="body">Sink, BBQ and fridge in every POD, with storage built in around them.</p>
+            </article>
+            <article class="fstep">
+              <p class="fstep-n">Step 02 <span>/ 03</span></p>
+              <h2 class="h2">Opens when you cook.</h2>
+              <p class="body">Grill, sink, fridge and storage sit under a roof that opens when you cook and closes when you're done.</p>
+            </article>
+            <article class="fstep">
+              <p class="fstep-n">Step 03 <span>/ 03</span></p>
+              <h2 class="h2">Made for the evening.</h2>
+              <p class="body">LED lighting under the roof as the light goes. Included on Signature and Exclusive.</p>
+            </article>
+          </div>
+          <ol class="film-index" id="filmIndex" aria-hidden="true">
+            <li class="is-on"><b>01</b> All in one</li>
+            <li><b>02</b> The roof</li>
+            <li><b>03</b> Evening</li>
+          </ol>
+        </div>
+        <div class="film-media">
+          <canvas id="filmCanvas" width="1600" height="900" role="img" aria-label="The POD at dusk as the lights come on"></canvas>
+          <div class="film-bar"><span id="filmBar"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 THE RANGE: dark card, image cards -->
+  <section class="range" id="range">
+    <div class="range-card">
+      <div class="range-head">
+        <div>
+          <p class="num num-light">(02) The PODs</p>
+          <h2 class="h-mix" data-rv>Three PODs. <span>Outdoor living, reimagined.</span></h2>
+        </div>
+        <ul class="range-list" id="rangeList">
+          <li><a href="#cards" data-card="0">Premium</a></li>
+          <li><a href="#cards" data-card="1">Signature</a></li>
+          <li><a href="#cards" data-card="2">Exclusive</a></li>
+        </ul>
+      </div>
+      <p class="range-intro" data-rv>Every POD comes with a sink, a BBQ and a fridge built in. The three steps differ in height, how the roof opens, lighting, and how much storage you get.</p>
+
+      <div class="cards" id="cards">
+        <article class="card" data-pod="premium">
+          <div class="card-img card-img-sketch">
+            <img src="assets/media/card-lines.webp" alt="Line drawing of a NOL POD" loading="lazy" width="960" height="1200">
+            <span class="soon">Photo coming soon</span>
+            <div class="tags"><span>260 cm</span><span>Manual</span><span>2 cabinets</span></div>
+          </div>
+          <div class="card-foot">
+            <div><p class="card-n">POD 1</p><h3 class="card-h">Premium</h3><p class="card-t">Compact. Functional. Timeless.</p></div>
+            <button class="pill pill-line" data-details="premium">More details</button>
+          </div>
+        </article>
+        <article class="card" data-pod="signature">
+          <div class="card-img">
+            <img src="assets/media/card-signature.webp" alt="The Signature POD at dusk with the LED strip lit under the open roof" loading="lazy" width="1200" height="1500">
+            <div class="tags"><span>260 cm</span><span>Electronic</span><span>LED</span></div>
+          </div>
+          <div class="card-foot">
+            <div><p class="card-n">POD 2</p><h3 class="card-h">Signature</h3><p class="card-t">More features. More moments.</p></div>
+            <button class="pill pill-line" data-details="signature">More details</button>
+          </div>
+        </article>
+        <article class="card" data-pod="exclusive">
+          <div class="card-img card-img-sketch">
+            <img src="assets/media/card-lines.webp" alt="Line drawing of a NOL POD" loading="lazy" width="960" height="1200">
+            <span class="soon">Photo coming soon</span>
+            <div class="tags"><span>320 cm</span><span>4 cabinets</span><span>Speakers</span></div>
+          </div>
+          <div class="card-foot">
+            <div><p class="card-n">POD 3</p><h3 class="card-h">Exclusive</h3><p class="card-t">More space. More features. More together.</p></div>
+            <button class="pill pill-line" data-details="exclusive">More details</button>
+          </div>
+        </article>
+      </div>
+      <div class="cards-nav">
+        <button class="circ" id="cardsPrev" aria-label="Previous POD">&larr;</button>
+        <button class="circ" id="cardsNext" aria-label="Next POD">&rarr;</button>
+        <a href="#compare" class="pill pill-line" data-go="compare">Compare all three</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Details drawer -->
+  <dialog class="drawer" id="drawer" aria-labelledby="drawerTitle">
+    <button class="circ drawer-x" id="drawerClose" aria-label="Close">&times;</button>
+    <div class="drawer-in" id="drawerBody"></div>
+  </dialog>
+
+  <!-- 03 CUSTOMISER -->
+  <section class="build" id="build">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="num">(03) Make it yours</p>
+        <h2 class="h-mix h-mix-dark" data-rv>Build your POD. <span>Mix the colors your way.</span></h2>
+      </div>
+      <div class="build-grid">
+        <figure class="build-view" data-rv>
+          <div class="build-stack" id="buildStack">
+            <img src="assets/media/pod-0.webp" alt="" class="is-on" data-i="0" width="1800" height="1005">
+          </div>
+          <figcaption class="build-cap"><span id="buildCap">Anthracite Grey POD, White doors, Anthracite Grey countertop</span><span class="build-note">Shown on Signature. The same colors are offered on all three PODs.</span></figcaption>
+        </figure>
+
+        <div class="build-panel" data-rv>
+          <div class="seg" role="radiogroup" aria-label="POD" id="segPod">
+            <button type="button" role="radio" aria-checked="false" data-pod="premium">Premium</button>
+            <button type="button" role="radio" aria-checked="true" data-pod="signature">Signature</button>
+            <button type="button" role="radio" aria-checked="false" data-pod="exclusive">Exclusive</button>
+          </div>
+
+          <div class="opt" data-part="frame">
+            <p class="opt-h">POD color <span data-val>Anthracite Grey</span></p>
+            <div class="sw-row" role="radiogroup" aria-label="POD color">
+              <button type="button" class="sw" role="radio" aria-checked="true" data-v="g"><i class="chip chip-g"></i>Anthracite Grey</button>
+              <button type="button" class="sw" role="radio" aria-checked="false" data-v="w"><i class="chip chip-w"></i>White</button>
+            </div>
+          </div>
+          <div class="opt" data-part="doors">
+            <p class="opt-h">Cabinet doors <span data-val>White</span></p>
+            <div class="sw-row" role="radiogroup" aria-label="Cabinet doors">
+              <button type="button" class="sw" role="radio" aria-checked="false" data-v="g"><i class="chip chip-g"></i>Anthracite Grey</button>
+              <button type="button" class="sw" role="radio" aria-checked="true" data-v="w"><i class="chip chip-w"></i>White</button>
+            </div>
+          </div>
+          <div class="opt" data-part="top">
+            <p class="opt-h">Countertop <span data-val>Anthracite Grey</span></p>
+            <div class="sw-row" role="radiogroup" aria-label="Countertop">
+              <button type="button" class="sw" role="radio" aria-checked="true" data-v="g"><i class="chip chip-g"></i>Anthracite Grey</button>
+              <button type="button" class="sw" role="radio" aria-checked="false" data-v="w"><i class="chip chip-w"></i>White</button>
+            </div>
+          </div>
+
+          <div class="opt">
+            <p class="opt-h">Add-ons <span id="addonCount">None selected</span></p>
+            <ul class="addons" id="addons"></ul>
+          </div>
+
+          <div class="build-sum">
+            <p id="buildSum"></p>
+            <button type="button" class="pill pill-dark" id="saveBuild">Save my build <span class="arr" aria-hidden="true">&rarr;</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 NORTH: card grows to full screen -->
+  <section class="north" id="north">
+    <div class="north-pin">
+      <div class="north-frame" id="northFrame">
+        <img src="assets/media/dusk.webp" alt="A NOL POD on a terrace at dusk, roof open, with the sea and mountains behind" loading="lazy" width="2400" height="1610">
+        <div class="north-shade"></div>
+      </div>
+      <div class="north-copy" id="northCopy">
+        <p class="eyebrow eyebrow-light">Friluftsliv</p>
+        <h2 class="north-h">In the North, outside is a room.</h2>
+      </div>
+    </div>
+  </section>
+  <section class="story">
+    <div class="wrap story-grid">
+      <p class="story-lead" data-rv>Nordic countries have short summers and long winters, and people there go outside anyway. Coffee on a cold morning. Dinner while the light lasts. A fire when it doesn't.</p>
+      <div>
+        <p class="body" data-rv>NOL stands for Nordic Outdoor Living. We started with the kitchen because that is where people gather, and because cooking outside should be as easy as cooking inside. So we put the whole kitchen into one POD, designed with the restraint you find in a good Scandinavian home. Better outdoors, together.</p>
+        <div class="word" data-rv>
+          <p class="num">A word we borrowed</p>
+          <p class="word-w">friluftsliv</p>
+          <p class="body">Norwegian, literally "free-air life". The habit of spending time outdoors in every season, as an ordinary part of the day.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 COMPARE -->
+  <section class="compare" id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="num">(04) Side by side</p>
+        <h2 class="h-mix h-mix-dark" data-rv>Which POD <span>is yours?</span></h2>
+      </div>
+      <div class="tbl-wrap" data-lenis-prevent-horizontal>
+        <table class="tbl" id="tbl">
           <thead>
             <tr><th scope="col"><span class="sr">Feature</span></th>
               <th scope="col"><small>POD 1</small>Premium</th>
@@ -236,78 +291,42 @@
           </tbody>
         </table>
       </div>
+      <p class="fine">Dimensions are approximate. Final specifications and pricing will be published at launch.</p>
     </div>
   </section>
 
-  <!-- Add-ons -->
-  <section class="sec sec-dark" id="addons" data-theme="dark">
+  <!-- 06 DELIVERY -->
+  <section class="delivery" id="delivery">
     <div class="wrap">
-      <p class="eyebrow rv">Add-ons</p>
-      <h2 class="h2 rv">Elevate your outdoors.</h2>
-      <p class="body rv">Start with the POD, then add what suits the way you cook and host.</p>
-      <ul class="addons">
-        <li class="rv"><span class="ad-n">01</span><h3>Zip screen</h3><p>Closes the front of the POD in place of the roof door.</p></li>
-        <li class="rv"><span class="ad-n">02</span><h3>LED kit, warm white</h3><p>Included on Signature and Exclusive.</p></li>
-        <li class="rv"><span class="ad-n">03</span><h3>LED kit, RGB</h3><p>Included on Signature and Exclusive.</p></li>
-        <li class="rv"><span class="ad-n">04</span><h3>Electronic opening</h3><p>Upgrade for Premium. Included on Signature and Exclusive.</p></li>
-        <li class="rv"><span class="ad-n">05</span><h3>Speaker kit</h3><p>Bluetooth speakers. Included on Exclusive.</p></li>
-        <li class="rv"><span class="ad-n">06</span><h3>BBQ tool kit</h3><p>The tools for the grill, in a case.</p></li>
-        <li class="rv"><span class="ad-n">07</span><h3>Solar lamp</h3><p>Lantern light with no wiring.</p></li>
-        <li class="rv"><span class="ad-n">08</span><h3>Faux plant</h3><p>Green that never needs watering.</p></li>
-        <li class="rv"><span class="ad-n">09</span><h3>Soft working mat</h3><p>A forgiving surface for prep.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Delivery -->
-  <section class="sec sec-paper" id="delivery" data-theme="light">
-    <div class="wrap">
-      <p class="eyebrow rv">Delivery</p>
-      <h2 class="h2 h2-xl rv">Free white-glove delivery to <span class="num48">48</span> states.</h2>
-      <p class="body rv">An outdoor kitchen used to mean a custom build, a contractor and a long wait. A POD is a simpler route, and delivery is on us anywhere in the contiguous United States.</p>
-      <ol class="steps" id="steps">
-        <li class="step"><span class="step-n">01</span><h3>Choose your POD</h3><p>Premium, Signature or Exclusive. Pick the one that matches how you cook and the space you have.</p></li>
-        <li class="step"><span class="step-n">02</span><h3>Pick your colors</h3><p>Anthracite Grey or White for the POD, the cabinet doors and the countertop. Add the extras you want.</p></li>
-        <li class="step"><span class="step-n">03</span><h3>We bring it to you</h3><p>White-glove delivery to your home in any of the 48 contiguous states, at no charge.</p></li>
+      <div class="sec-head sec-head-split">
+        <div>
+          <p class="num">(05) Delivery</p>
+          <h2 class="h-mix h-mix-dark" data-rv>Free white-glove delivery <span>to 48 states.</span></h2>
+        </div>
+        <p class="body" data-rv>An outdoor kitchen used to mean a custom build, a contractor and a long wait. A POD is a simpler route, and delivery is on us anywhere in the contiguous United States.</p>
+      </div>
+      <ol class="steps">
+        <li class="step" data-rv><div class="step-img"><img src="assets/media/step-1.webp" alt="" loading="lazy" width="800" height="600"></div><p class="step-n">01</p><h3>Choose your POD</h3><p class="body">Premium, Signature or Exclusive. Pick the one that matches how you cook and the space you have.</p></li>
+        <li class="step" data-rv><div class="step-img"><img src="assets/media/step-2.webp" alt="" loading="lazy" width="800" height="600"></div><p class="step-n">02</p><h3>Pick your colors</h3><p class="body">Anthracite Grey or White for the POD, the cabinet doors and the countertop. Add the extras you want.</p></li>
+        <li class="step" data-rv><div class="step-img"><img src="assets/media/step-3.webp" alt="" loading="lazy" width="800" height="600"></div><p class="step-n">03</p><h3>We bring it to you</h3><p class="body">White-glove delivery to your home in any of the 48 contiguous states, at no charge.</p></li>
       </ol>
     </div>
   </section>
 
-  <!-- Story -->
-  <section class="sec sec-paper north" id="north" data-theme="light">
-    <div class="wrap north-grid">
-      <figure class="north-img rv-img">
-        <img src="assets/img/pod-hq.jpg" alt="A NOL POD on a terrace at dusk, roof open, with sink, BBQ and a glass-door fridge" loading="lazy">
-      </figure>
-      <div class="north-copy">
-        <h2 class="h2 rv">In the North, outside is a room.</h2>
-        <p class="body rv">Nordic countries have short summers and long winters, and people there go outside anyway. Coffee on a cold morning. Dinner while the light lasts. A fire when it doesn't.</p>
-        <p class="body rv">NOL stands for Nordic Outdoor Living. We started with the kitchen because that is where people gather, and because cooking outside should be as easy as cooking inside. So we put the whole kitchen into one POD, designed with the restraint you find in a good Scandinavian home. Better outdoors, together.</p>
-        <div class="word rv">
-          <p class="eyebrow">A word we borrowed</p>
-          <p class="word-w">friluftsliv</p>
-          <p class="word-d">Norwegian, literally "free-air life". The habit of spending time outdoors in every season, as an ordinary part of the day.</p>
-        </div>
-      </div>
-    </div>
-    <div class="marquee" aria-hidden="true"><div class="marquee-in" id="marquee"><span>friluftsliv</span><span>friluftsliv</span><span>friluftsliv</span><span>friluftsliv</span></div></div>
-  </section>
-
-  <!-- Launch list -->
-  <section class="sec sec-dark launch" id="launch" data-theme="dark">
-    <div class="launch-bg"><img src="assets/img/life-1.jpg" alt="" loading="lazy"></div>
-    <div class="wrap launch-grid">
-      <div class="launch-copy">
-        <p class="eyebrow rv">Launch list</p>
-        <h2 class="h2 h2-xl rv">Be first to the fire.</h2>
-        <p class="body rv">The NOL store opens soon. Join the list and we will write to you before anyone else when the PODs go on sale.</p>
+  <!-- 07 LAUNCH LIST -->
+  <section class="launch" id="launch">
+    <div class="launch-grid">
+      <div class="launch-card" data-rv>
+        <p class="num">(06) Launch list</p>
+        <h2 class="h-mix h-mix-dark">Be first <span>to the fire.</span></h2>
+        <p class="body">The NOL store opens soon. Join the list and we will write to you before anyone else when the PODs go on sale.</p>
         <ul class="perks">
-          <li class="rv">First look at final specifications and pricing</li>
-          <li class="rv">First chance to order when the store opens</li>
-          <li class="rv">Free white-glove delivery to the 48 contiguous states</li>
+          <li>First look at final specifications and pricing</li>
+          <li>First chance to order when the store opens</li>
+          <li>Free white-glove delivery to the 48 contiguous states</li>
         </ul>
       </div>
-      <form class="form rv" id="form" novalidate>
+      <form class="form" id="form" novalidate data-rv>
         <h3 class="form-h">Join the launch list</h3>
         <div class="form-row">
           <label class="fld"><span>First name</span><input name="first_name" autocomplete="given-name" required></label>
@@ -319,45 +338,52 @@
         <label class="fld"><span>I am a</span>
           <select name="role"><option>Homeowner</option><option>Dealer</option><option>Builder</option><option>Creator</option></select>
         </label>
-        <button class="btn btn-block" type="submit">Put me on the list</button>
+        <div class="form-build" id="formBuild" hidden>
+          <span>Your build</span><p id="formBuildTxt"></p>
+          <input type="hidden" name="build" id="buildField">
+        </div>
+        <button class="pill pill-dark pill-block" type="submit">Put me on the list <span class="arr" aria-hidden="true">&rarr;</span></button>
         <p class="fine">We only write about the NOL launch. Unsubscribe whenever you like.</p>
         <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="sec sec-paper" id="faq" data-theme="light">
-    <div class="wrap">
-      <p class="eyebrow rv">Questions</p>
-      <h2 class="h2 rv">Good to know before launch.</h2>
-      <div class="faq">
-        <details class="rv" open><summary>What is a POD?</summary><p>A POD is a NOL outdoor kitchen: a sink, BBQ, fridge and cabinets inside one enclosure. The roof opens when you cook and closes over the kitchen when you're done.</p></details>
-        <details class="rv" open><summary>What is the difference between the three?</summary><p>Premium is the compact, short-height POD with manual opening and 2 cabinets. Signature is full height with electronic opening, LED lighting, an exhaust fan and 3 cabinets. Exclusive is longer, with 4 cabinets and Bluetooth speakers.</p></details>
-        <details class="rv" open><summary>Which colors can I choose?</summary><p>Two: Anthracite Grey and White. You choose the POD color and the cabinet door color separately, so you can match them or mix them.</p></details>
-        <details class="rv" open><summary>Where do you deliver, and what does it cost?</summary><p>We deliver to the 48 contiguous states with white-glove service, free of charge.</p></details>
-        <details class="rv" open><summary>How much will a POD cost?</summary><p>Pricing for all three PODs will be announced at launch. The launch list sees it before the store opens.</p></details>
-        <details class="rv" open><summary>When does the store open?</summary><p>Soon. People on the launch list hear the date first.</p></details>
-        <details class="rv" open><summary>How big is a POD?</summary><p>Premium and Signature are about 260 cm long (8 ft 6 in). Exclusive is about 320 cm (10 ft 6 in). All three are about 92 cm deep (3 ft).</p></details>
-        <details class="rv" open><summary>I am a dealer, builder or creator. Can we work together?</summary><p>We would like to hear from you. Choose your role in the launch form, or write to <a href="mailto:sales@nolshop.com">sales@nolshop.com</a>.</p></details>
+  <!-- 08 FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <p class="num">(07) Questions</p>
+        <h2 class="h-mix h-mix-dark" data-rv>Good to know <span>before launch.</span></h2>
+      </div>
+      <div class="faq-list">
+        <details open><summary>What is a POD?</summary><p>A POD is a NOL outdoor kitchen: a sink, BBQ, fridge and cabinets inside one enclosure. The roof opens when you cook and closes over the kitchen when you're done.</p></details>
+        <details><summary>What is the difference between the three?</summary><p>Premium is the compact, short-height POD with manual opening and 2 cabinets. Signature is full height with electronic opening, LED lighting, an exhaust fan and 3 cabinets. Exclusive is longer, with 4 cabinets and Bluetooth speakers.</p></details>
+        <details><summary>Which colors can I choose?</summary><p>Two: Anthracite Grey and White. You choose the POD color and the cabinet door color separately, so you can match them or mix them.</p></details>
+        <details><summary>Where do you deliver, and what does it cost?</summary><p>We deliver to the 48 contiguous states with white-glove service, free of charge.</p></details>
+        <details><summary>How much will a POD cost?</summary><p>Pricing for all three PODs will be announced at launch. The launch list sees it before the store opens.</p></details>
+        <details><summary>When does the store open?</summary><p>Soon. People on the launch list hear the date first.</p></details>
+        <details><summary>How big is a POD?</summary><p>Premium and Signature are about 260 cm long (8 ft 6 in). Exclusive is about 320 cm (10 ft 6 in). All three are about 92 cm deep (3 ft).</p></details>
+        <details><summary>I am a dealer, builder or creator. Can we work together?</summary><p>We would like to hear from you. Choose your role in the launch form, or write to <a href="mailto:sales@nolshop.com">sales@nolshop.com</a>.</p></details>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="ftr" data-theme="dark">
+<footer class="ftr">
   <div class="wrap">
     <div class="ftr-top">
-      <img src="assets/img/nol-lockup-white.png" alt="NOL Nordic Outdoor Living" class="ftr-logo">
+      <p class="ftr-tag">Better outdoors, together.</p>
       <nav class="ftr-nav" aria-label="Footer">
         <a href="#range" data-go="range">The PODs</a>
-        <a href="#colors" data-go="colors">Colors</a>
-        <a href="#addons" data-go="addons">Add-ons</a>
+        <a href="#build" data-go="build">Customise</a>
+        <a href="#compare" data-go="compare">Compare</a>
         <a href="#delivery" data-go="delivery">Delivery</a>
         <a href="#faq" data-go="faq">FAQ</a>
         <a href="#launch" data-go="launch">Launch list</a>
       </nav>
     </div>
+    <img class="ftr-mark" src="assets/img/nol-wordmark-white.png" alt="NOL" loading="lazy">
     <div class="ftr-bot">
       <p>&copy; 2026 NOL Nordic Outdoor Living. Built for a brighter tomorrow.</p>
       <p>Contact: <a href="mailto:sales@nolshop.com">sales@nolshop.com</a></p>
@@ -368,6 +394,6 @@
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
-<script type="module" src="assets/js/main.js"></script>
+<script src="assets/js/main.js"></script>
 </body>
 </html>

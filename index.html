@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/media/hero.webp">
-<link rel="stylesheet" href="assets/vendor/lenis.css?v=202612141800">
-<link rel="stylesheet" href="assets/css/site.css?v=202612141800">
+<link rel="stylesheet" href="assets/vendor/lenis.css?v=202612141930">
+<link rel="stylesheet" href="assets/css/site.css?v=202612141930">
 </head>
 <body>
 
@@ -267,6 +267,7 @@
   <section class="build" id="build" aria-labelledby="h-build">
     <div class="build-stage" id="buildStage">
       <img src="assets/media/build/signature-gwg.webp" alt="" class="is-on" width="2400" height="1340">
+      <div class="build-marks" id="buildMarks" aria-hidden="true"></div>
     </div>
     <div class="build-head">
       <p class="eyebrow">(03) Make it yours</p>
@@ -283,12 +284,8 @@
       </div>
     </div>
     <div class="build-panel" id="buildPanel">
-      <div class="bp-tabs" role="tablist" aria-label="Customise">
-        <span class="bp-thumb" aria-hidden="true"></span>
-        <button type="button" role="tab" aria-selected="true" aria-controls="tabColor" id="tColor">Colors</button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="tabAdd" id="tAdd" tabindex="-1">Add-ons <span class="count" id="addonCount"></span></button>
-      </div>
-      <div class="bp-body" id="tabColor" role="tabpanel" aria-labelledby="tColor">
+      <p class="bp-h">Colors</p>
+      <div class="bp-body" id="tabColor">
         <div class="opt" data-part="frame">
           <p class="opt-h">POD <span data-val>Anthracite Grey</span></p>
           <div class="sw-row" role="radiogroup" aria-label="POD color">
@@ -311,13 +308,17 @@
           </div>
         </div>
       </div>
-      <div class="bp-body" id="tabAdd" role="tabpanel" aria-labelledby="tAdd" hidden>
-        <ul class="addons" id="addons"></ul>
-      </div>
       <div class="build-sum">
         <p id="buildSum"></p>
         <button type="button" class="btn btn-dark btn-block" id="saveBuild">Save my build <svg class="ico"><use href="#i-arrow"/></svg></button>
       </div>
+    </div>
+    <div class="build-addons">
+      <div class="ba-head">
+        <p class="ba-title">Add-ons <span class="count" id="addonCount"></span></p>
+        <p class="ba-hint">Point at an add-on to see where it goes on your POD.</p>
+      </div>
+      <ul class="addons" id="addons"></ul>
     </div>
   </section>
 
@@ -469,7 +470,7 @@
   </div>
 </footer>
 
-<script src="assets/vendor/lenis.min.js?v=202612141800"></script>
-<script src="assets/js/main.js?v=202612141800"></script>
+<script src="assets/vendor/lenis.min.js?v=202612141930"></script>
+<script src="assets/js/main.js?v=202612141930"></script>
 </body>
 </html>

@@ -340,20 +340,40 @@
     { id: 'plant', name: 'Faux plant', d: 'Green that never needs watering.', s: { premium: 'add', signature: 'add', exclusive: 'add' } },
     { id: 'mat', name: 'Soft working mat', d: 'A forgiving surface for prep.', s: { premium: 'add', signature: 'add', exclusive: 'add' } }
   ];
+  // where each add-on sits on each POD, in pixels of the 2400x1340 renders
+  const SPOT = {
+    premium:   { zip: [1192, 427], ledw: [930, 472], ledrgb: [1440, 472], open: [1747, 547], tools: [1005, 780], lamp: [1590, 777], plant: [540, 1080], mat: [1200, 1185] },
+    signature: { zip: [1222, 262], ledw: [975, 390], ledrgb: [1485, 390], open: [1747, 450], spk: [750, 420], tools: [982, 792], lamp: [1680, 792], plant: [547, 1080], mat: [1222, 1185] },
+    exclusive: { zip: [1200, 305], ledw: [795, 412], ledrgb: [1575, 412], open: [1875, 480], spk: [687, 397], tools: [945, 783], lamp: [1785, 783], plant: [420, 1095], mat: [1200, 1185] }
+  };
   const st = { pod: 'signature', frame: 'g', doors: 'w', top: 'g', add: new Set() };
   const bsec = $('#build'), stage = $('#buildStage'), panel = $('#buildPanel'), addonsEl = $('#addons');
   const IMG_R = 1340 / 2400;
   const srcFor = () => `assets/media/build/${st.pod}-${st.frame}${st.doors}${st.top}.webp`;
 
-  // place the photo in the free space left of the panel
+  // each POD's outline inside its render (left, right, top as fractions); the bottom is .858 for all
+  const UNIT = { premium: [.238, .755, .303], signature: [.252, .768, .185], exclusive: [.18, .816, .216] };
+  // place the photo in the free space left of the panel, standing just above the add-on strip,
+  // either below the heading or beside it, whichever lets the POD be bigger
   function layoutStage() {
-    const W = bsec.clientWidth, H = bsec.clientHeight;
+    const W = bsec.clientWidth;
     if (W < 900) { stage.removeAttribute('style'); return; }
-    const free = panel.getBoundingClientRect().left - bsec.getBoundingClientRect().left;
-    const iw = Math.min(free * 1.08, H * 1.34), ih = iw * IMG_R;
+    const box = bsec.getBoundingClientRect(), hb = $('.build-head', bsec).getBoundingClientRect();
+    const free = panel.getBoundingClientRect().left - box.left - 12;
+    const floor = $('.build-addons', bsec).getBoundingClientRect().top - box.top - 14;
+    const headB = hb.bottom - box.top + 18, headR = hb.right - box.left + 24;
+    const [ul, ur, ut] = UNIT[st.pod], uw = ur - ul, rise = .87 - ut;
+    // A: below the heading, centred in the free width
+    const iwA = Math.min(free * .94 / uw, (floor - headB) / rise / IMG_R);
+    // B: beside the heading, using the full height
+    const iwB = Math.min((free - headR) / uw, (floor - 24) / rise / IMG_R);
+    const useB = iwB > iwA, iw = useB ? iwB : iwA, ih = iw * IMG_R;
+    const cx = useB ? (headR + free) / 2 : free / 2;
+    // centre the POD itself, not the render
+    const bx = cx - iw * (ul + ur) / 2;
     stage.style.setProperty('--bw', iw.toFixed(0) + 'px');
-    stage.style.setProperty('--bx', (free * .52 - iw / 2).toFixed(0) + 'px');
-    stage.style.setProperty('--by', (H - ih * .97).toFixed(0) + 'px');
+    stage.style.setProperty('--bx', bx.toFixed(0) + 'px');
+    stage.style.setProperty('--by', (floor - ih * .87).toFixed(0) + 'px');
   }
   addEventListener('resize', layoutStage);
   addEventListener('load', layoutStage);
@@ -375,17 +395,40 @@
   const preload = (pod) => ['ggg', 'gwg', 'gww', 'ggw', 'www', 'wwg', 'wgg', 'wgw'].forEach(c => { const p = new Image(); p.src = `assets/media/build/${pod}-${c}.webp`; });
   new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { preload(st.pod); ob.disconnect(); } }, { rootMargin: '100% 0px' }).observe(bsec);
 
+  const marks = $('#buildMarks'), mk = {};
+  let flashT;
+  function renderMarks() {
+    marks.replaceChildren();
+    ADDONS.forEach(a => {
+      const p = SPOT[st.pod][a.id];
+      if (!p || a.s[st.pod] === 'na') return;
+      const m = el('span', 'mk' + (p[1] > 1000 ? ' low' : ''));
+      m.style.left = (p[0] / 24).toFixed(2) + '%'; m.style.top = (p[1] / 13.4).toFixed(2) + '%';
+      m.append(el('i'), el('b', null, a.name));
+      marks.append(m); mk[a.id] = m;
+    });
+    syncMarks();
+  }
+  // a dot stays on every chosen or included add-on; the one in focus gets a ring and its name
+  function syncMarks() {
+    ADDONS.forEach(a => { const m = mk[a.id]; if (m && m.isConnected) m.classList.toggle('on', st.add.has(a.id) || a.s[st.pod] === 'inc'); });
+  }
+  function hot(id, on) {
+    Object.entries(mk).forEach(([k, m]) => m.classList.toggle('hot', on && k === id));
+    $$('.ad', addonsEl).forEach(b => b.classList.toggle('is-hot', on && b.dataset.id === id));
+  }
   function renderAddons() {
     addonsEl.replaceChildren();
     ADDONS.forEach(a => {
       const s = a.s[st.pod], li = el('li'), b = el('button', 'ad');
-      b.type = 'button';
-      const im = el('img'); im.src = `assets/media/addons/${a.id}.webp`; im.alt = ''; im.loading = 'lazy'; im.width = 56; im.height = 56;
-      const txt = el('span', null, a.name); txt.append(el('small', null, s === 'na' ? 'Not available on ' + PODS[st.pod].name : a.d));
+      b.type = 'button'; b.dataset.id = a.id;
+      const im = el('img'); im.src = `assets/media/addons/${a.id}.webp`; im.alt = ''; im.loading = 'lazy'; im.width = 160; im.height = 64;
+      const txt = el('span', null, a.name); txt.append(el('small', null, s === 'na' ? 'Not on ' + PODS[st.pod].name : s === 'inc' ? 'Included' : a.d));
       const tick = el('span', 'tick');
       if (s === 'inc') {
         st.add.delete(a.id);
         b.classList.add('is-inc'); b.setAttribute('aria-disabled', 'true'); tick.textContent = 'Included';
+        txt.lastChild.textContent = a.d;
       } else {
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ico');
         const use = document.createElementNS('http://www.w3.org/2000/svg', 'use'); use.setAttribute('href', '#i-check');
@@ -394,14 +437,24 @@
         else b.setAttribute('aria-pressed', String(st.add.has(a.id)));
       }
       b.append(im, txt, tick);
+      if (s !== 'na') {
+        b.addEventListener('pointerenter', () => { clearTimeout(flashT); hot(a.id, true); });
+        b.addEventListener('pointerleave', () => hot(a.id, false));
+        b.addEventListener('focus', () => hot(a.id, true));
+        b.addEventListener('blur', () => hot(a.id, false));
+      }
       b.addEventListener('click', () => {
         if (s !== 'add') return;
         st.add.has(a.id) ? st.add.delete(a.id) : st.add.add(a.id);
         b.setAttribute('aria-pressed', String(st.add.has(a.id)));
         update();
+        // on touch there is no hover, so show the spot for a moment
+        hot(a.id, true); clearTimeout(flashT);
+        if (!b.matches(':hover')) flashT = setTimeout(() => hot(a.id, false), 1800);
       });
       li.append(b); addonsEl.append(li);
     });
+    renderMarks();
   }
   const summary = () => {
     const extras = ADDONS.filter(a => st.add.has(a.id)).map(a => a.name);
@@ -412,6 +465,7 @@
     showImage();
     $$('.opt[data-part]').forEach(o => { $('[data-val]', o).textContent = NAME[st[o.dataset.part]]; });
     $('#addonCount').textContent = st.add.size ? String(st.add.size) : '';
+    syncMarks();
     $('#buildSum').textContent = summary();
   }
   function renderPodInfo() {
@@ -438,29 +492,11 @@
   function setPod(key) {
     st.pod = key;
     $$('button', seg).forEach(x => { const on = x.dataset.pod === key; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
-    moveThumb(); renderPodInfo(); renderAddons(); update(); preload(key);
+    moveThumb(); renderPodInfo(); renderAddons(); update(); preload(key); layoutStage();
   }
   $$('button', seg).forEach(b => b.addEventListener('click', () => setPod(b.dataset.pod)));
   addEventListener('resize', moveThumb);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveThumb);
-
-  // tabs with a sliding thumb
-  const tabsEl = $('.bp-tabs'), tabs = $$('[role="tab"]', tabsEl);
-  const selectTab = (t) => {
-    tabs.forEach((x, i) => {
-      const on = x === t;
-      x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
-      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
-      if (on) tabsEl.dataset.on = i;
-    });
-  };
-  tabs.forEach(t => {
-    t.addEventListener('click', () => selectTab(t));
-    t.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      const n = tabs[(tabs.indexOf(t) + 1) % tabs.length]; n.focus(); selectTab(n);
-    });
-  });
 
   // arrow keys inside radio groups
   $$('[role="radiogroup"]').forEach(g => g.addEventListener('keydown', (e) => {

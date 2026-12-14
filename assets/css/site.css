@@ -120,7 +120,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .intro-h .w.on{color:var(--ink)}
 .intro-h em .w.on{color:var(--green)}
 .inl{display:inline-block;vertical-align:middle;width:0;height:1em;margin:-.16em .14em 0;border-radius:999px;overflow:hidden;background:var(--card)}
-.inl img{width:100%;height:100%;object-fit:cover}
+.inl img,.inl video{display:block;width:100%;height:100%;object-fit:cover}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(3rem,6vw,5.5rem);border-top:1px solid var(--line)}
 .stats div{padding:1.6rem 1.6rem 0 0}
 .stats div+div{padding-left:1.6rem;border-left:1px solid var(--line)}
@@ -139,12 +139,11 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .show-media.clip{overflow:hidden}
 .show-art{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .show-photo,.show-sketch{position:absolute;inset:0;width:100%;height:100%}
-.show-photo{object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--wp) * 1% - 8%),transparent calc(var(--wp) * 1%));mask-image:linear-gradient(90deg,#000 calc(var(--wp) * 1% - 8%),transparent calc(var(--wp) * 1%))}
-.show-sketch{overflow:visible;-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--wp) * 1% - 2%),#000 calc(var(--wp) * 1% + 4%));mask-image:linear-gradient(90deg,transparent calc(var(--wp) * 1% - 2%),#000 calc(var(--wp) * 1% + 4%))}
+.show-photo{object-fit:cover;opacity:0;will-change:opacity,filter}
+.show-sketch{overflow:visible;will-change:opacity}
 .show-sketch path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:var(--d,1)}
 .show-sketch .sk-dim path{stroke:rgba(255,255,255,.6)}
 .sk-txt{fill:#fff;font:500 17px var(--sans);letter-spacing:.01em;opacity:0}
-.show-scan{position:absolute;top:0;bottom:0;left:0;width:1px;background:#fff;box-shadow:0 0 18px 3px rgba(255,255,255,.55);opacity:0;pointer-events:none}
 .show-spot{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:1.5px solid #fff;background:radial-gradient(circle,#fff 0 3px,transparent 3.5px);opacity:0;pointer-events:none}
 .show-spot::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid #fff;animation:ring 2s var(--ease) infinite}
 @keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(3.2);opacity:0}}

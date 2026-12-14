@@ -96,6 +96,8 @@
     };
     wrap(h);
     const imgs = $$('.inl', h);
+    const vid = $('video', h);
+    if (vid && !reduce) new IntersectionObserver(en => { en[0].isIntersecting ? vid.play().catch(() => {}) : vid.pause(); }).observe(vid);
     if (reduce) { words.forEach(w => w.classList.add('on')); imgs.forEach(im => im.style.width = '2.8em'); return; }
     const update = () => {
       const r = h.getBoundingClientRect(), vh = innerHeight;
@@ -107,11 +109,11 @@
     updaters.push(update); update();
   })();
 
-  /* ---------- the POD: blueprint draws, photo wipes in, grows full screen, feature tour ---------- */
+  /* ---------- the POD: blueprint draws, photo fades in, grows full screen, feature tour ---------- */
   (() => {
     const sec = $('#pod'), pin = $('.show-pin', sec), head = $('.show-head', sec), media = $('#showMedia'), art = $('#showArt');
     const sketch = $('.show-sketch', sec), groups = $$('.show-sketch g[data-g]', sec), txt = $('.sk-txt', sec);
-    const scan = $('.show-scan', sec), spot = $('#showSpot'), shade = $('.show-shade', sec);
+    const photo = $('.show-photo', sec), spot = $('#showSpot'), shade = $('.show-shade', sec);
     const tour = $('#tour'), items = $$('.tour-i', tour), bars = $$('.tour-bar i', tour), end = $('#showEnd'), endLink = $('a', end);
     const IW = 1264, IH = 848;
     // feature spots in drawing units: roof, sink, BBQ, fridge
@@ -141,9 +143,12 @@
       txt.style.opacity = (ease(.18, .23, q) * (1 - ease(.27, .32, q))).toFixed(3);
       const ht = ease(.24, .3, q);
       head.style.opacity = (1 - ht).toFixed(3); head.style.transform = `translateY(${(-20 * ht).toFixed(1)}px)`;
-      // wipe the photo in from left to right
+      // reveal the photo
       const wp = ease(WIPE[0], WIPE[1], q);
-      media.style.setProperty('--wp', (wp * 110).toFixed(2));
+      // smooth crossfade: the photo develops out of the drawing (fade + soft focus), the lines dissolve
+      photo.style.opacity = wp.toFixed(3);
+      photo.style.filter = wp > 0 && wp < 1 ? `blur(${(6 * (1 - wp)).toFixed(2)}px) saturate(${(.6 + .4 * wp).toFixed(2)})` : 'none';
+      sketch.style.opacity = (1 - ease(.25, 1, wp)).toFixed(3);
       // grow to full screen
       const g = ease(GROW[0], GROW[1], q), mw = mix(L.w, L.W, g), mh = mix(L.h, L.H, g);
       media.style.left = (L.x * (1 - g)).toFixed(1) + 'px';
@@ -164,9 +169,6 @@
       art.style.width = aw.toFixed(1) + 'px'; art.style.height = ah.toFixed(1) + 'px';
       art.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${cam.s.toFixed(4)})`;
       sketch.style.strokeWidth = (1.4 * IW / (aw * cam.s)).toFixed(3);
-      // scan line on the wipe edge
-      scan.style.left = (ax + aw * wp * 1.1 - aw * .04).toFixed(1) + 'px';
-      scan.style.opacity = (wp > 0 && wp < 1 ? Math.min(1, Math.sin(wp * Math.PI) * 2) : 0).toFixed(3);
       // tour
       const tv = stat ? 0 : ease(F0 - .03, F0, q) * (1 - ease(FEND, FEND + .03, q));
       tour.style.opacity = tv.toFixed(3);

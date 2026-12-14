@@ -12,3 +12,4 @@ step,model,credits
 5 video test A,kling_o3_flf std 5s,5
 5 video test B,kling_o3_flf std 5s,5
 5 upscale video A 2k,bytedance_video_upscale,2.02
+6 hero v3 lakeside,nano_banana_pro 2k,2

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOL prelaunch: wireframe v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16181a;--mut:#7a7d80;--line:#cfd2d4;--paper:#f6f4f0;--bronze:#9a7444;--note:#d2452f;--sky1:#cfe3f3;--sky2:#eef5fb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e4e2de;font-family:Jost,sans-serif;color:var(--ink);font-weight:300}
+.board{display:grid;grid-template-columns:1440px 380px;gap:0;width:1820px;margin:0 auto}
+.sec{position:relative;background:#fff;border-bottom:1px dashed #bbb;overflow:hidden}
+.notes{padding:36px 28px;border-bottom:1px dashed #bbb;background:#fbfaf7}
+.notes h4{font:500 13px Jost;letter-spacing:.12em;text-transform:uppercase;color:var(--note);margin-bottom:10px}
+.notes p,.notes li{font:500 21px/1.25 Caveat,cursive;color:#3a3d40;margin-bottom:8px}
+.notes ul{padding-left:18px}
+.notes .ref{display:inline-block;font:400 11px Jost;letter-spacing:.08em;background:#16181a;color:#fff;border-radius:20px;padding:3px 9px;margin:0 4px 6px 0}
+.tag{position:absolute;left:14px;top:14px;font:500 11px Jost;letter-spacing:.12em;color:#fff;background:var(--note);padding:4px 9px;border-radius:3px;z-index:9}
+/* image placeholder */
+.img{position:relative;background:#d9dcdf repeating-linear-gradient(135deg,transparent 0 14px,rgba(0,0,0,.06) 14px 15px);border:1.5px solid #9ea3a8;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.img::before,.img::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .6px),rgba(0,0,0,.18) 50%,transparent calc(50% + .6px))}
+.img::after{background:linear-gradient(to top left,transparent calc(50% - .6px),rgba(0,0,0,.18) 50%,transparent calc(50% + .6px))}
+.img span{position:relative;z-index:2;background:#fff;border:1px solid #9ea3a8;font:400 12px/1.35 Jost;padding:6px 10px;max-width:80%;letter-spacing:.02em}
+.img span b{display:block;font-weight:500;letter-spacing:.1em;font-size:10px;color:var(--note);margin-bottom:2px}
+.dark .img{background-color:#3a3d41;border-color:#6b6f74}.img span{color:#16181a}
+.serif{font-family:"Cormorant Garamond",serif;font-weight:400;letter-spacing:-.01em}
+.eyebrow{font:400 12px Jost;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:10px;border-radius:40px;padding:12px 22px;font:400 12px Jost;letter-spacing:.14em;text-transform:uppercase}
+.pill.dk{background:var(--ink);color:#fff}.pill.lt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.pill .arr{width:26px;height:26px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:13px;margin-right:-12px}
+.pill.lt .arr{background:var(--ink);color:#fff}
+.num{font:400 14px Jost;color:var(--mut)}
+.arrowdn{position:absolute;font:500 20px Caveat;color:var(--note)}
+.scrub{position:absolute;right:16px;top:50px;bottom:50px;width:6px;border-radius:3px;background:#eee}
+.scrub i{position:absolute;left:0;right:0;top:0;height:30%;background:var(--note);border-radius:3px}
+/* nav */
+.nav{position:absolute;left:50%;top:22px;transform:translateX(-50%);display:flex;align-items:center;gap:34px;background:rgba(255,255,255,.8);backdrop-filter:blur(8px);border:1px solid #e3e5e7;border-radius:50px;padding:10px 10px 10px 26px;font:400 13px Jost;z-index:5}
+.nav img{height:16px}.nav .pill{padding:9px 18px}
+</style>
+</head>
+<body>
+<div class="board">
+
+<!-- ============ 1 HERO ============ -->
+<section class="sec" style="height:900px;background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,#fff 92%)">
+  <div class="tag">01 HERO</div>
+  <div class="nav"><img src="nol-wordmark-black.png" alt="NOL"><span>The PODs</span><span>Customise</span><span>Delivery</span><span>FAQ</span><span class="pill dk">Join the list</span></div>
+  <div style="text-align:center;padding-top:150px">
+    <p class="eyebrow">Nordic Outdoor Living · Launching 2027</p>
+    <h1 class="serif" style="font-size:112px;line-height:.95;margin-top:18px">Cook. Gather.<br><i>Escape.</i></h1>
+    <p style="font-size:17px;color:#55595d;margin-top:20px">The outdoor kitchen POD, designed in Norway. Arriving in the US.</p>
+  </div>
+  <div class="img" style="position:absolute;left:220px;right:220px;bottom:-40px;height:470px;border-bottom:none;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);background-color:#c9ced3">
+    <span><b>IMG A1 + A2 · REVEAL</b>POD, roof closed, 3/4 front view, clean white cutout feel.<br>Starts as a thin black line drawing (A2) that fills into the realistic photo (A1) on scroll</span>
+  </div>
+  <div class="arrowdn" style="left:46%;bottom:30px">scroll ↓</div>
+</section>
+<aside class="notes">
+  <h4>Hero (Haven reference)</h4>
+  <span class="ref">Haven*</span><span class="ref">NOL main site</span>
+  <ul>
+    <li>Pale sky-blue to white gradient, floating pill nav (Daylight style).</li>
+    <li>Big centred serif headline, POD rises from the bottom and fades into white.</li>
+    <li>On load: the line drawing draws itself in (1.5s).</li>
+    <li>On scroll: lines fill into the real photo, headline drifts up and fades.</li>
+    <li>No 3D. Pure images, sharp at 2x.</li>
+  </ul>
+</aside>
+
+<!-- ============ 2 FILM ============ -->
+<section class="sec" style="height:900px;background:#fff">
+  <div class="tag">02 POD FILM · PINNED</div>
+  <div class="scrub"><i></i></div>
+  <div style="position:absolute;left:90px;top:200px;width:380px">
+    <p class="eyebrow">Step 01 <span style="color:#bbb">/ 03</span></p>
+    <h2 class="serif" style="font-size:58px;line-height:1;margin:16px 0">Arrives as<br>one piece.</h2>
+    <p style="font-size:15px;line-height:1.6;color:#55595d">A complete outdoor kitchen, built and finished in one unit. Place it, connect it, cook.</p>
+    <div style="margin-top:60px;border-top:1px solid #eee;padding-top:18px;color:#bbb;font-size:22px" class="serif">02 &nbsp;The roof lifts<br>03 &nbsp;Evening comes on</div>
+  </div>
+  <div class="img" style="position:absolute;left:560px;right:70px;top:110px;bottom:110px;border-radius:24px">
+    <span><b>VIDEO V1 · SCRUBBED BY SCROLL</b>Same camera as hero image. 5s clip: roof closed → roof lifts open → LEDs warm up, dusk sky deepens.<br>Converted to ~120 frames, played forward/back with the scroll</span>
+  </div>
+</section>
+<aside class="notes">
+  <h4>Scroll film (Daylight steps)</h4>
+  <span class="ref">v1.mp4 Daylight</span>
+  <ul>
+    <li>Section pins for ~3 screens of scroll.</li>
+    <li>Left: 3 steps swap text as you scroll. Right: the Higgsfield clip plays with the scroll, not on autoplay.</li>
+    <li>Hero image hands off to frame 1 of the clip, so it feels like one continuous shot.</li>
+    <li>Mobile: text sits on top of the video, same pinning.</li>
+  </ul>
+</aside>
+
+<!-- ============ 3 STATEMENT ============ -->
+<section class="sec" style="height:560px;background:#fff">
+  <div class="tag">03 STATEMENT + EMAIL</div>
+  <div style="text-align:center;padding-top:140px">
+    <h2 class="serif" style="font-size:76px;line-height:1.05">Where your summer finds<br>its <span style="display:inline-block;vertical-align:middle;width:170px;height:66px;border-radius:40px;overflow:hidden" class="img"><span style="font-size:9px;padding:2px 5px"><b>IMG C</b>pill crop</span></span> kitchen.</h2>
+    <div style="display:inline-flex;gap:10px;margin-top:46px">
+      <div style="width:340px;border:1px solid var(--line);border-radius:40px;padding:14px 22px;text-align:left;color:#999;font-size:14px">Your email</div>
+      <span class="pill dk">Stay updated</span>
+    </div>
+  </div>
+</section>
+<aside class="notes">
+  <h4>Statement (Haven reference)</h4>
+  <span class="ref">Haven*</span>
+  <ul>
+    <li>Inline pill image inside the headline: a crop of the dinner/lifestyle shot.</li>
+    <li>Pill widens from 0 as it enters view.</li>
+    <li>First quick signup for people who don't scroll to the end.</li>
+  </ul>
+</aside>
+
+<!-- ============ 4 RANGE ============ -->
+<section class="sec dark" style="height:1020px;background:#fff;padding:60px">
+  <div class="tag">04 THE RANGE</div>
+  <div style="background:#141618;border-radius:28px;height:100%;padding:56px 60px;color:#fff;position:relative">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><p class="num" style="color:#888">(02) The PODs</p>
+      <h2 class="serif" style="font-size:72px;line-height:1;margin-top:16px">Three PODs. <i style="color:#c9a06a">One way</i><br>of living outside.</h2></div>
+      <ul style="list-style:none;font-size:15px;line-height:2;color:#888;text-align:right"><li style="color:#fff">Premium —</li><li>Signature</li><li>Exclusive</li></ul>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:50px">
+      <div><div class="img" style="height:470px;border-radius:20px"><span><b>IMG D1</b>Premium POD, roof open, same studio light</span></div>
+        <div style="display:flex;gap:6px;margin-top:-50px;margin-left:16px;position:relative"><span class="pill lt" style="padding:6px 12px;font-size:10px">260 cm</span><span class="pill lt" style="padding:6px 12px;font-size:10px">Manual</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:34px"><div><p class="serif" style="font-size:32px">Premium</p><p style="color:#888;font-size:13px">Compact. Functional. Timeless.</p></div><span class="pill lt" style="padding:9px 14px;font-size:10px">More details</span></div></div>
+      <div><div class="img" style="height:470px;border-radius:20px"><span><b>IMG D2</b>Signature POD, roof open, LEDs on</span></div>
+        <div style="display:flex;gap:6px;margin-top:-50px;margin-left:16px;position:relative"><span class="pill lt" style="padding:6px 12px;font-size:10px">260 cm</span><span class="pill lt" style="padding:6px 12px;font-size:10px">LED</span><span class="pill lt" style="padding:6px 12px;font-size:10px">Electronic</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:34px"><div><p class="serif" style="font-size:32px">Signature</p><p style="color:#888;font-size:13px">Full height. Lit for the evening.</p></div><span class="pill lt" style="padding:9px 14px;font-size:10px">More details</span></div></div>
+      <div><div class="img" style="height:470px;border-radius:20px"><span><b>IMG D3</b>Exclusive POD, longer, speakers</span></div>
+        <div style="display:flex;gap:6px;margin-top:-50px;margin-left:16px;position:relative"><span class="pill lt" style="padding:6px 12px;font-size:10px">320 cm</span><span class="pill lt" style="padding:6px 12px;font-size:10px">4 cabinets</span><span class="pill lt" style="padding:6px 12px;font-size:10px">Audio</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:34px"><div><p class="serif" style="font-size:32px">Exclusive</p><p style="color:#888;font-size:13px">The full kitchen. Music included.</p></div><span class="pill lt" style="padding:9px 14px;font-size:10px">More details</span></div></div>
+    </div>
+  </div>
+</section>
+<aside class="notes">
+  <h4>The 3 PODs (portfolio reference)</h4>
+  <span class="ref">Dark portfolio</span>
+  <ul>
+    <li>Rounded dark card, numbered heading, list on the right that highlights the hovered card.</li>
+    <li>3 image cards only, no 3D. Tag pills on the image, "More details" pill.</li>
+    <li>"More details" opens a slide-in panel: features + length / kitchen / depth (existing content).</li>
+    <li>Cards rise in one after another on scroll.</li>
+    <li>Mobile: swipe carousel with prev/next circles.</li>
+  </ul>
+</aside>
+
+<!-- ============ 5 CUSTOMISER ============ -->
+<section class="sec" style="height:900px;background:var(--paper);padding:70px 60px">
+  <div class="tag">05 CUSTOMISER · INTERACTIVE</div>
+  <p class="num">(03) Make it yours</p>
+  <h2 class="serif" style="font-size:66px;line-height:1;margin:14px 0 40px">Build your <i>POD.</i></h2>
+  <div style="display:grid;grid-template-columns:1fr 420px;gap:40px;height:620px">
+    <div class="img" style="border-radius:24px;background-color:#e9e7e2"><span><b>IMG E · 8 COLOUR RENDERS</b>Same POD, same angle, plain warm-grey studio backdrop.<br>POD × Doors × Countertop in Anthracite Grey / White = 8 images.<br>Cross-fades when an option is tapped</span></div>
+    <div style="background:#fff;border-radius:24px;padding:30px;font-size:14px">
+      <div style="display:flex;gap:6px;margin-bottom:24px"><span class="pill dk" style="padding:8px 14px;font-size:10px">Premium</span><span class="pill lt" style="padding:8px 14px;font-size:10px">Signature</span><span class="pill lt" style="padding:8px 14px;font-size:10px">Exclusive</span></div>
+      <p class="eyebrow" style="margin-bottom:10px">POD colour</p>
+      <div style="display:flex;gap:12px;margin-bottom:20px"><i style="width:38px;height:38px;border-radius:50%;background:#3b3e41;outline:2px solid #111;outline-offset:3px"></i><i style="width:38px;height:38px;border-radius:50%;background:#f3f3f1;border:1px solid #ccc"></i></div>
+      <p class="eyebrow" style="margin-bottom:10px">Cabinet doors</p>
+      <div style="display:flex;gap:12px;margin-bottom:20px"><i style="width:38px;height:38px;border-radius:50%;background:#3b3e41"></i><i style="width:38px;height:38px;border-radius:50%;background:#f3f3f1;border:1px solid #ccc;outline:2px solid #111;outline-offset:3px"></i></div>
+      <p class="eyebrow" style="margin-bottom:10px">Countertop</p>
+      <div style="display:flex;gap:12px;margin-bottom:24px"><i style="width:38px;height:38px;border-radius:50%;background:#3b3e41;outline:2px solid #111;outline-offset:3px"></i><i style="width:38px;height:38px;border-radius:50%;background:#f3f3f1;border:1px solid #ccc"></i></div>
+      <p class="eyebrow" style="margin-bottom:10px">Add-ons</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px">
+        <span class="pill dk" style="padding:7px 12px;font-size:10px">✓ Zip screen</span><span class="pill lt" style="padding:7px 12px;font-size:10px">+ LED warm</span><span class="pill lt" style="padding:7px 12px;font-size:10px">+ LED RGB</span><span class="pill lt" style="padding:7px 12px;font-size:10px">+ Electronic opening</span><span class="pill lt" style="padding:7px 12px;font-size:10px">+ Speakers</span><span class="pill dk" style="padding:7px 12px;font-size:10px">✓ BBQ tool kit</span><span class="pill lt" style="padding:7px 12px;font-size:10px">+ Solar lamp</span><span class="pill lt" style="padding:7px 12px;font-size:10px">+ Faux plant</span><span class="pill lt" style="padding:7px 12px;font-size:10px">+ Soft mat</span>
+      </div>
+      <div style="border-top:1px solid #eee;padding-top:16px;color:#55595d;font-size:13px;line-height:1.5">Premium · Grey POD · White doors · Grey top · Zip screen, BBQ tool kit</div>
+      <span class="pill dk" style="margin-top:16px">Save my build <span class="arr">→</span></span>
+    </div>
+  </div>
+</section>
+<aside class="notes">
+  <h4>Customiser</h4>
+  <ul>
+    <li>Tap a swatch → image cross-fades to that combination (8 pre-made renders, instant, no 3D).</li>
+    <li>Add-ons: chips toggle. Visible add-ons (zip screen, LED, solar lamp, plant) also show as small image overlays/insets.</li>
+    <li>Included items lock per POD (e.g. LED already included on Signature).</li>
+    <li>"Save my build" drops the summary into the launch form below.</li>
+    <li>No prices shown (prelaunch).</li>
+  </ul>
+</aside>
+
+<!-- ============ 6 CINEMATIC ============ -->
+<section class="sec dark" style="height:820px;background:#fff;padding:40px">
+  <div class="tag">06 CINEMATIC BREAK</div>
+  <div class="img" style="position:absolute;inset:100px 260px;border-radius:24px;align-items:flex-end;padding-bottom:30px"><span><b>IMG F · DUSK HERO PHOTO</b>Upgraded pod-hq: dusk terrace, sea, mountains, roof open, warm light.<br>Starts as a card, grows to full screen on scroll</span></div>
+  <div style="position:absolute;left:0;right:0;top:330px;text-align:center;color:#fff;z-index:3">
+    <p class="eyebrow" style="color:#ddd">Friluftsliv</p>
+    <h2 class="serif" style="font-size:64px;line-height:1.05;margin-top:12px">In the North,<br>outside is a room.</h2>
+  </div>
+  <div class="arrowdn" style="left:60px;top:300px">card → full bleed<br>as you scroll</div>
+</section>
+<aside class="notes">
+  <h4>Cinematic break (Folio + Daylight)</h4>
+  <span class="ref">v2.mp4 Folio</span><span class="ref">v1.mp4</span>
+  <ul>
+    <li>Image scales from inset card to edge-to-edge, text fades in on top.</li>
+    <li>Carries the "North" story content from the current site.</li>
+  </ul>
+</aside>
+
+<!-- ============ 7 COMPARE + DELIVERY ============ -->
+<section class="sec" style="height:760px;background:#fff;padding:80px 90px">
+  <div class="tag">07 COMPARE + DELIVERY</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px">
+    <div><p class="num">(04) Compare</p><h2 class="serif" style="font-size:52px;margin:12px 0 28px">Side by side.</h2>
+      <div style="font-size:13px;line-height:2.6;border-top:1px solid #ddd">
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-bottom:1px solid #eee;color:#888"><span></span><span>Premium</span><span>Signature</span><span>Exclusive</span></div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-bottom:1px solid #eee"><span>Length</span><span>260 cm</span><span>260 cm</span><span>320 cm</span></div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-bottom:1px solid #eee"><span>Opening</span><span>Manual</span><span>Electronic</span><span>Electronic</span></div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-bottom:1px solid #eee"><span>Cabinets</span><span>2</span><span>3</span><span>4</span></div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-bottom:1px solid #eee"><span>LED lighting</span><span>Add-on</span><span>●</span><span>●</span></div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-bottom:1px solid #eee"><span>Speakers</span><span>Add-on</span><span>Add-on</span><span>●</span></div>
+        <div style="color:#aaa">… rest of existing table</div>
+      </div></div>
+    <div><p class="num">(05) Delivery</p><h2 class="serif" style="font-size:52px;line-height:1.05;margin:12px 0 28px">Free white-glove delivery<br>to <i>48 states.</i></h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div><div class="img" style="height:180px;border-radius:16px"><span><b>IMG G1</b>Choose</span></div><p class="serif" style="font-size:22px;margin-top:12px">01 Choose your POD</p></div>
+        <div><div class="img" style="height:180px;border-radius:16px"><span><b>IMG G2</b>Colours</span></div><p class="serif" style="font-size:22px;margin-top:12px">02 Pick your colours</p></div>
+        <div><div class="img" style="height:180px;border-radius:16px"><span><b>IMG G3</b>Delivery</span></div><p class="serif" style="font-size:22px;margin-top:12px">03 We bring it to you</p></div>
+      </div>
+      <p style="font-size:12px;color:#999;margin-top:14px">G1–G3 can be crops of images we already make (D, E, F). No extra credits.</p></div>
+  </div>
+</section>
+<aside class="notes">
+  <h4>Compare + delivery</h4>
+  <ul>
+    <li>Same content as today, lighter layout.</li>
+    <li>Table rows draw in line by line (Daylight "line" style).</li>
+    <li>Delivery images reuse crops, no new generation.</li>
+  </ul>
+</aside>
+
+<!-- ============ 8 LAUNCH + FAQ ============ -->
+<section class="sec" style="height:760px;background:#fff;padding:60px">
+  <div class="tag">08 LAUNCH LIST + FAQ</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;height:100%">
+    <div style="border-radius:28px;background:linear-gradient(180deg,var(--sky1),#fff);padding:56px">
+      <p class="num">(06) Be first</p>
+      <h2 class="serif" style="font-size:58px;line-height:1;margin:12px 0 30px">Get first access<br>at <i>launch.</i></h2>
+      <div style="display:grid;gap:10px;max-width:420px">
+        <div style="border:1px solid var(--line);background:#fff;border-radius:40px;padding:13px 20px;color:#999;font-size:14px">First name</div>
+        <div style="border:1px solid var(--line);background:#fff;border-radius:40px;padding:13px 20px;color:#999;font-size:14px">Email</div>
+        <div style="border:1px solid var(--line);background:#fff;border-radius:40px;padding:13px 20px;color:#999;font-size:14px">Your build: Premium · Grey · White · Grey (from customiser)</div>
+        <div style="border:1px solid var(--line);background:#fff;border-radius:40px;padding:13px 20px;color:#999;font-size:14px">I am a… homeowner / designer / dealer</div>
+        <span class="pill dk" style="justify-self:start;margin-top:8px">Join the list <span class="arr">→</span></span>
+      </div>
+    </div>
+    <div style="padding:56px 20px">
+      <p class="num">(07) FAQ</p>
+      <div style="margin-top:30px;font-size:19px;line-height:1">
+        <p class="serif" style="border-bottom:1px solid #eee;padding:18px 0;font-size:24px">What is the difference between the three? <span style="float:right">−</span></p>
+        <p style="font-size:14px;color:#666;line-height:1.6;padding:12px 0">Premium is the compact, short-height POD…</p>
+        <p class="serif" style="border-bottom:1px solid #eee;padding:18px 0;font-size:24px">How big is a POD? <span style="float:right">+</span></p>
+        <p class="serif" style="border-bottom:1px solid #eee;padding:18px 0;font-size:24px">Where do you deliver? <span style="float:right">+</span></p>
+        <p class="serif" style="border-bottom:1px solid #eee;padding:18px 0;font-size:24px">When do PODs launch? <span style="float:right">+</span></p>
+        <p style="color:#aaa;font-size:14px;padding-top:14px">… all 8 existing questions</p>
+      </div>
+    </div>
+  </div>
+</section>
+<aside class="notes">
+  <h4>Launch list + FAQ</h4>
+  <ul>
+    <li>Sky gradient card echoes the hero, so the page opens and closes the same way.</li>
+    <li>Build summary pre-filled from the customiser.</li>
+    <li>Same form fields as today (front end only until a backend is chosen).</li>
+  </ul>
+</aside>
+
+<!-- ============ 9 FOOTER ============ -->
+<section class="sec" style="height:420px;background:#141618;color:#fff;padding:60px 90px">
+  <div class="tag">09 FOOTER</div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;color:#888"><span>The PODs · Customise · Delivery · FAQ</span><span>Instagram · Contact</span></div>
+  <p class="serif" style="font-size:250px;line-height:1;margin-top:40px;letter-spacing:-.02em">NOL<span style="font-size:60px;color:#c9a06a;margin-left:30px"><i>Nordic Outdoor Living</i></span></p>
+</section>
+<aside class="notes">
+  <h4>Footer (Daylight end)</h4>
+  <ul><li>Huge wordmark (real logo file), dark band.</li></ul>
+</aside>
+
+</div>
+</body>
+</html>

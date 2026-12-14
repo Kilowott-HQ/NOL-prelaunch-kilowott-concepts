@@ -120,7 +120,7 @@
     const PX = -.4533 * IW, PY = -.1012 * IH, PW = 1.9062 * IW, PH = 1.2177 * IH;
     // feature spots in drawing units: roof, sink, BBQ, fridge
     const SPOTS = [{ fx: 627, fy: 228, s: 1.35 }, { fx: 300, fy: 500, s: 1.55 }, { fx: 666, fy: 520, s: 1.45 }, { fx: 958, fy: 660, s: 1.5 }];
-    const DRAW = [[.02, .09], [.06, .13], [.09, .17], [.13, .21], [.17, .23]], WIPE = [.25, .35], GROW = [.35, .45];
+    const DRAW = [[.02, .09], [.06, .13], [.09, .17], [.13, .21], [.17, .23]], WIPE = [.25, .4];
     const F0 = .47, FS = .1, FEND = F0 + FS * 4;
     let L = {};
     const blend = (a, b, t) => ({ fx: mix(a.fx, b.fx, t), fy: mix(a.fy, b.fy, t), s: mix(a.s, b.s, t), ov: mix(a.ov || 0, b.ov || 0, t) });
@@ -151,34 +151,28 @@
       photo.style.opacity = wp.toFixed(3);
       photo.style.filter = wp > 0 && wp < 1 ? `blur(${(6 * (1 - wp)).toFixed(2)}px) saturate(${(.6 + .4 * wp).toFixed(2)})` : 'none';
       sketch.style.opacity = (1 - ease(.25, 1, wp)).toFixed(3);
-      // grow to full screen
-      const g = ease(GROW[0], GROW[1], q), mw = mix(L.w, L.W, g), mh = mix(L.h, L.H, g);
-      media.style.left = (L.x * (1 - g)).toFixed(1) + 'px';
-      media.style.top = (L.y * (1 - g)).toFixed(1) + 'px';
-      media.style.width = mw.toFixed(1) + 'px';
-      media.style.height = mh.toFixed(1) + 'px';
-      media.style.borderRadius = (14 * (1 - g)).toFixed(1) + 'px';
-      media.classList.toggle('clip', wp > .15);
-      media.style.boxShadow = wp > .02 && g < 1 ? `0 40px 90px -40px rgba(0,0,0,${(.5 * wp * (1 - g)).toFixed(2)})` : 'none';
-      // camera: as the card grows, pull back from the drawing's frame to the whole wide scene
-      const k0 = Math.max(mw / IW, mh / IH), k1 = Math.max(mw / PW, mh / PH), k = mix(k0, k1, g);
+      // no frame: the media layer is always the full pin, and the drawing sits exactly where the kitchen is in the photo
+      const mw = L.W, mh = L.H;
+      media.style.left = '0px'; media.style.top = '0px';
+      media.style.width = mw + 'px'; media.style.height = mh + 'px';
+      // base scale: the whole photo fills the screen on desktop; on phones the drawing fits the width
+      const k = L.mob ? mw * .92 / IW : Math.max(mw / PW, mh / PH);
       const aw = IW * k, ah = IH * k;
       const cam = state(q);
-      const ocx = mix(IW / 2, PX + PW / 2, g), ocy = mix(IH / 2, PY + PH / 2, g);
+      const sc = L.mob ? 1 + (cam.s - 1) * 3.2 : cam.s;
       let X = L.mob ? mw * .5 : mw * .66, Y = L.mob ? mh * .34 : mh * .5;
       X = mix(X, mw / 2, cam.ov); Y = mix(Y, mh / 2, cam.ov);
-      const fx = mix(cam.fx, ocx, cam.ov), fy = mix(cam.fy, ocy, cam.ov);
-      let tx = X - cam.s * fx * k, ty = Y - cam.s * fy * k;
-      // never show past the edge of the photo once it is full screen
-      if (g > 0) {
-        tx = Math.min(-cam.s * PX * k, Math.max(mw - cam.s * (PX + PW) * k, tx));
-        ty = Math.min(-cam.s * PY * k, Math.max(mh - cam.s * (PY + PH) * k, ty));
-      }
+      const fx = mix(cam.fx, PX + PW / 2, cam.ov), fy = mix(cam.fy, PY + PH / 2, cam.ov);
+      let tx = X - sc * fx * k, ty = Y - sc * fy * k;
+      // keep the photo covering the screen where it is big enough, centre it where it is not
+      const pw = sc * PW * k, ph = sc * PH * k;
+      tx = pw >= mw ? Math.min(-sc * PX * k, Math.max(mw - sc * (PX + PW) * k, tx)) : (mw - pw) / 2 - sc * PX * k;
+      ty = ph >= mh ? Math.min(-sc * PY * k, Math.max(mh - sc * (PY + PH) * k, ty)) : (mh - ph) / 2 - sc * PY * k;
       const ax = 0, ay = 0;
       art.style.left = '0px'; art.style.top = '0px';
       art.style.width = aw.toFixed(1) + 'px'; art.style.height = ah.toFixed(1) + 'px';
-      art.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${cam.s.toFixed(4)})`;
-      sketch.style.strokeWidth = (1.4 * IW / (aw * cam.s)).toFixed(3);
+      art.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      sketch.style.strokeWidth = (1.4 * IW / (aw * sc)).toFixed(3);
       // tour
       const tv = stat ? 0 : ease(F0 - .03, F0, q) * (1 - ease(FEND, FEND + .03, q));
       tour.style.opacity = tv.toFixed(3);
@@ -190,8 +184,8 @@
       bars.forEach((b, k2) => b.style.transform = `scaleX(${clamp((q - F0 - k2 * FS) / FS).toFixed(3)})`);
       // hotspot on the active feature
       const sp = SPOTS[i], arrive = ease(F0 + i * FS + .03, F0 + i * FS + .045, q) * tv;
-      spot.style.left = (ax + tx + cam.s * sp.fx * k).toFixed(1) + 'px';
-      spot.style.top = (ay + ty + cam.s * sp.fy * k).toFixed(1) + 'px';
+      spot.style.left = (ax + tx + sc * sp.fx * k).toFixed(1) + 'px';
+      spot.style.top = (ay + ty + sc * sp.fy * k).toFixed(1) + 'px';
       spot.style.opacity = arrive.toFixed(3);
       // end
       const e = stat ? 1 : ease(FEND + .05, FEND + .09, q);

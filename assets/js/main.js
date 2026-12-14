@@ -116,8 +116,10 @@
     const photo = $('.show-photo', sec), spot = $('#showSpot'), shade = $('.show-shade', sec);
     const tour = $('#tour'), items = $$('.tour-i', tour), bars = $$('.tour-bar i', tour), end = $('#showEnd'), endLink = $('a', end);
     const IW = 1264, IH = 848;
+    // the wide photo around the drawing, in drawing units (it extends past the drawing on every side)
+    const PX = -.4533 * IW, PY = -.1012 * IH, PW = 1.9062 * IW, PH = 1.2177 * IH;
     // feature spots in drawing units: roof, sink, BBQ, fridge
-    const SPOTS = [{ fx: 627, fy: 228, s: 1.9 }, { fx: 300, fy: 500, s: 2.1 }, { fx: 666, fy: 520, s: 1.9 }, { fx: 958, fy: 660, s: 2 }];
+    const SPOTS = [{ fx: 627, fy: 228, s: 1.35 }, { fx: 300, fy: 500, s: 1.55 }, { fx: 666, fy: 520, s: 1.45 }, { fx: 958, fy: 660, s: 1.5 }];
     const DRAW = [[.02, .09], [.06, .13], [.09, .17], [.13, .21], [.17, .23]], WIPE = [.25, .35], GROW = [.35, .45];
     const F0 = .47, FS = .1, FEND = F0 + FS * 4;
     let L = {};
@@ -156,16 +158,24 @@
       media.style.width = mw.toFixed(1) + 'px';
       media.style.height = mh.toFixed(1) + 'px';
       media.style.borderRadius = (14 * (1 - g)).toFixed(1) + 'px';
-      media.classList.toggle('clip', wp > .98);
+      media.classList.toggle('clip', wp > .15);
       media.style.boxShadow = wp > .02 && g < 1 ? `0 40px 90px -40px rgba(0,0,0,${(.5 * wp * (1 - g)).toFixed(2)})` : 'none';
-      // camera
-      const k = Math.max(mw / IW, mh / IH), aw = IW * k, ah = IH * k, ax = (mw - aw) / 2, ay = (mh - ah) / 2;
+      // camera: as the card grows, pull back from the drawing's frame to the whole wide scene
+      const k0 = Math.max(mw / IW, mh / IH), k1 = Math.max(mw / PW, mh / PH), k = mix(k0, k1, g);
+      const aw = IW * k, ah = IH * k;
       const cam = state(q);
+      const ocx = mix(IW / 2, PX + PW / 2, g), ocy = mix(IH / 2, PY + PH / 2, g);
       let X = L.mob ? mw * .5 : mw * .66, Y = L.mob ? mh * .34 : mh * .5;
-      X = mix(X, ax + aw / 2, cam.ov); Y = mix(Y, ay + ah / 2, cam.ov);
-      let tx = X - ax - cam.s * cam.fx * k, ty = Y - ay - cam.s * cam.fy * k;
-      if (g > 0) { tx = Math.min(-ax, Math.max(mw - ax - cam.s * aw, tx)); ty = Math.min(-ay, Math.max(mh - ay - cam.s * ah, ty)); }
-      art.style.left = ax.toFixed(1) + 'px'; art.style.top = ay.toFixed(1) + 'px';
+      X = mix(X, mw / 2, cam.ov); Y = mix(Y, mh / 2, cam.ov);
+      const fx = mix(cam.fx, ocx, cam.ov), fy = mix(cam.fy, ocy, cam.ov);
+      let tx = X - cam.s * fx * k, ty = Y - cam.s * fy * k;
+      // never show past the edge of the photo once it is full screen
+      if (g > 0) {
+        tx = Math.min(-cam.s * PX * k, Math.max(mw - cam.s * (PX + PW) * k, tx));
+        ty = Math.min(-cam.s * PY * k, Math.max(mh - cam.s * (PY + PH) * k, ty));
+      }
+      const ax = 0, ay = 0;
+      art.style.left = '0px'; art.style.top = '0px';
       art.style.width = aw.toFixed(1) + 'px'; art.style.height = ah.toFixed(1) + 'px';
       art.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${cam.s.toFixed(4)})`;
       sketch.style.strokeWidth = (1.4 * IW / (aw * cam.s)).toFixed(3);

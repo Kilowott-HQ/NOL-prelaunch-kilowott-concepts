@@ -11,3 +11,4 @@ step,model,credits
 4 card D2 signature,nano_banana_pro 4k,4
 5 video test A,kling_o3_flf std 5s,5
 5 video test B,kling_o3_flf std 5s,5
+5 upscale video A 2k,bytedance_video_upscale,2.02

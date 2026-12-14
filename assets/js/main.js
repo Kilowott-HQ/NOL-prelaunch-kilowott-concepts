@@ -356,23 +356,18 @@
   // place the photo in the free space left of the panel, standing just above the add-on strip,
   // either below the heading or beside it, whichever lets the POD be bigger
   function layoutStage() {
-    const W = bsec.clientWidth;
-    if (W < 900) { stage.removeAttribute('style'); return; }
-    const box = bsec.getBoundingClientRect(), hb = $('.build-head', bsec).getBoundingClientRect();
-    const free = panel.getBoundingClientRect().left - box.left - 12;
-    const floor = $('.build-addons', bsec).getBoundingClientRect().top - box.top - 14;
+    if (innerWidth <= 900) { stage.removeAttribute('style'); return; }
+    const view = $('.build-view', bsec), box = view.getBoundingClientRect(), hb = $('.build-head', bsec).getBoundingClientRect();
+    const free = box.width, floor = box.height - 28;
     const headB = hb.bottom - box.top + 18, headR = hb.right - box.left + 24;
     const [ul, ur, ut] = UNIT[st.pod], uw = ur - ul, rise = .87 - ut;
-    // A: below the heading, centred in the free width
-    const iwA = Math.min(free * .94 / uw, (floor - headB) / rise / IMG_R);
-    // B: beside the heading, using the full height
-    const iwB = Math.min((free - headR) / uw, (floor - 24) / rise / IMG_R);
+    // A: below the heading, centred; B: beside the heading, full height. Use whichever is bigger.
+    const iwA = Math.min(free * .9 / uw, (floor - headB) / rise / IMG_R);
+    const iwB = Math.min((free - headR - 24) / uw, (floor - 28) / rise / IMG_R);
     const useB = iwB > iwA, iw = useB ? iwB : iwA, ih = iw * IMG_R;
-    const cx = useB ? (headR + free) / 2 : free / 2;
-    // centre the POD itself, not the render
-    const bx = cx - iw * (ul + ur) / 2;
+    const cx = useB ? (headR + free - 24) / 2 : free / 2;
     stage.style.setProperty('--bw', iw.toFixed(0) + 'px');
-    stage.style.setProperty('--bx', bx.toFixed(0) + 'px');
+    stage.style.setProperty('--bx', (cx - iw * (ul + ur) / 2).toFixed(0) + 'px');
     stage.style.setProperty('--by', (floor - ih * .87).toFixed(0) + 'px');
   }
   addEventListener('resize', layoutStage);
@@ -402,7 +397,7 @@
     ADDONS.forEach(a => {
       const p = SPOT[st.pod][a.id];
       if (!p || a.s[st.pod] === 'na') return;
-      const m = el('span', 'mk' + (p[1] > 1000 ? ' low' : ''));
+      const m = el('span', 'mk');
       m.style.left = (p[0] / 24).toFixed(2) + '%'; m.style.top = (p[1] / 13.4).toFixed(2) + '%';
       m.append(el('i'), el('b', null, a.name));
       marks.append(m); mk[a.id] = m;
@@ -422,7 +417,7 @@
     ADDONS.forEach(a => {
       const s = a.s[st.pod], li = el('li'), b = el('button', 'ad');
       b.type = 'button'; b.dataset.id = a.id;
-      const im = el('img'); im.src = `assets/media/addons/${a.id}.webp`; im.alt = ''; im.loading = 'lazy'; im.width = 160; im.height = 64;
+      const im = el('img'); im.src = `assets/media/addons/${a.id}.webp`; im.alt = ''; im.loading = 'lazy'; im.width = 300; im.height = 300;
       const txt = el('span', null, a.name); txt.append(el('small', null, s === 'na' ? 'Not on ' + PODS[st.pod].name : s === 'inc' ? 'Included' : a.d));
       const tick = el('span', 'tick');
       if (s === 'inc') {

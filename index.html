@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/media/hero.webp">
-<link rel="stylesheet" href="assets/vendor/lenis.css?v=202612141930">
-<link rel="stylesheet" href="assets/css/site.css?v=202612141930">
+<link rel="stylesheet" href="assets/vendor/lenis.css?v=202612142030">
+<link rel="stylesheet" href="assets/css/site.css?v=202612142030">
 </head>
 <body>
 
@@ -265,27 +265,29 @@
 
   <!-- CUSTOMISER: full screen -->
   <section class="build" id="build" aria-labelledby="h-build">
-    <div class="build-stage" id="buildStage">
-      <img src="assets/media/build/signature-gwg.webp" alt="" class="is-on" width="2400" height="1340">
-      <div class="build-marks" id="buildMarks" aria-hidden="true"></div>
-    </div>
-    <div class="build-head">
-      <p class="eyebrow">(03) Make it yours</p>
-      <h2 id="h-build">Build your POD.</h2>
-      <div class="seg" role="radiogroup" aria-label="POD" id="segPod">
-        <span class="seg-thumb" aria-hidden="true"></span>
-        <button type="button" role="radio" aria-checked="false" data-pod="premium" tabindex="-1">Premium</button>
-        <button type="button" role="radio" aria-checked="true" data-pod="signature">Signature</button>
-        <button type="button" role="radio" aria-checked="false" data-pod="exclusive" tabindex="-1">Exclusive</button>
+    <div class="build-view">
+      <div class="build-stage" id="buildStage">
+        <img src="assets/media/build/signature-gwg.webp" alt="" class="is-on" width="2400" height="1340">
+        <div class="build-marks" id="buildMarks" aria-hidden="true"></div>
       </div>
-      <div class="build-cap" aria-live="polite">
-        <p class="build-tag" id="buildTag">More features. More moments.</p>
-        <ul class="build-specs" id="buildSpecs"></ul>
+      <div class="build-head">
+        <p class="eyebrow">(03) Make it yours</p>
+        <h2 id="h-build">Build your POD.</h2>
+        <div class="seg" role="radiogroup" aria-label="POD" id="segPod">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="false" data-pod="premium" tabindex="-1">Premium</button>
+          <button type="button" role="radio" aria-checked="true" data-pod="signature">Signature</button>
+          <button type="button" role="radio" aria-checked="false" data-pod="exclusive" tabindex="-1">Exclusive</button>
+        </div>
+        <div class="build-cap" aria-live="polite">
+          <p class="build-tag" id="buildTag">More features. More moments.</p>
+          <ul class="build-specs" id="buildSpecs"></ul>
+        </div>
       </div>
     </div>
-    <div class="build-panel" id="buildPanel">
-      <p class="bp-h">Colors</p>
-      <div class="bp-body" id="tabColor">
+    <div class="build-side" id="buildPanel">
+      <div class="bs-block">
+        <p class="bs-h">Colors</p>
         <div class="opt" data-part="frame">
           <p class="opt-h">POD <span data-val>Anthracite Grey</span></p>
           <div class="sw-row" role="radiogroup" aria-label="POD color">
@@ -308,17 +310,17 @@
           </div>
         </div>
       </div>
+      <div class="bs-block build-addons">
+        <div class="ba-head">
+          <p class="bs-h">Add-ons <span class="count" id="addonCount"></span></p>
+          <p class="ba-hint">Point at one to see where it goes.</p>
+        </div>
+        <ul class="addons" id="addons"></ul>
+      </div>
       <div class="build-sum">
         <p id="buildSum"></p>
         <button type="button" class="btn btn-dark btn-block" id="saveBuild">Save my build <svg class="ico"><use href="#i-arrow"/></svg></button>
       </div>
-    </div>
-    <div class="build-addons">
-      <div class="ba-head">
-        <p class="ba-title">Add-ons <span class="count" id="addonCount"></span></p>
-        <p class="ba-hint">Point at an add-on to see where it goes on your POD.</p>
-      </div>
-      <ul class="addons" id="addons"></ul>
     </div>
   </section>
 
@@ -470,7 +472,7 @@
   </div>
 </footer>
 
-<script src="assets/vendor/lenis.min.js?v=202612141930"></script>
-<script src="assets/js/main.js?v=202612141930"></script>
+<script src="assets/vendor/lenis.min.js?v=202612142030"></script>
+<script src="assets/js/main.js?v=202612142030"></script>
 </body>
 </html>

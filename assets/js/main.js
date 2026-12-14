@@ -358,14 +358,16 @@
   function layoutStage() {
     if (innerWidth <= 900) { stage.removeAttribute('style'); return; }
     const view = $('.build-view', bsec), box = view.getBoundingClientRect(), hb = $('.build-head', bsec).getBoundingClientRect();
-    const free = box.width, floor = box.height - 28;
+    const free = box.width, floor = box.height - 56;
     const headB = hb.bottom - box.top + 18, headR = hb.right - box.left + 24;
     const [ul, ur, ut] = UNIT[st.pod], uw = ur - ul, rise = .87 - ut;
     // A: below the heading, centred; B: beside the heading, full height. Use whichever is bigger.
-    const iwA = Math.min(free * .9 / uw, (floor - headB) / rise / IMG_R);
-    const iwB = Math.min((free - headR - 24) / uw, (floor - 28) / rise / IMG_R);
-    const useB = iwB > iwA, iw = useB ? iwB : iwA, ih = iw * IMG_R;
-    const cx = useB ? (headR + free - 24) / 2 : free / 2;
+    // leave clear air around the POD: 7% of the width each side, and a gap from the heading
+    const pad = Math.max(48, free * .07);
+    const iwA = Math.min((free - 2 * pad) / uw, (floor - headB - 12) / rise / IMG_R);
+    const iwB = Math.min((free - headR - 2 * pad) / uw, (floor - 48) / rise / IMG_R);
+    const useB = iwB > iwA, iw = (useB ? iwB : iwA) * .84, ih = iw * IMG_R;
+    const cx = useB ? (headR + free) / 2 : free / 2;
     stage.style.setProperty('--bw', iw.toFixed(0) + 'px');
     stage.style.setProperty('--bx', (cx - iw * (ul + ur) / 2).toFixed(0) + 'px');
     stage.style.setProperty('--by', (floor - ih * .87).toFixed(0) + 'px');

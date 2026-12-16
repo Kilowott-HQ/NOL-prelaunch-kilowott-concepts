@@ -101,21 +101,37 @@
     // every word and image pill sharpens out of a blur in reading order, once the line is in view
     const items = $$('.w, .inl', h);
     if (reduce) return;
-    // scroll drives it: the line starts as it enters the lower part of the screen and is fully
-    // sharp by the time its top reaches about a third of the way down; each item takes a few steps to settle
-    const N = items.length, SOFT = 3;
-    let last = -1;
-    const update = () => {
-      const r = h.getBoundingClientRect(), vh = innerHeight;
-      const p = clamp((vh * .88 - r.top) / (vh * .55));
-      if (Math.abs(p - last) < .0005) return; last = p;
+    // Scroll sets how far the reveal should be, but the reveal itself moves at a calm, capped pace:
+    // however fast someone scrolls, words never come in quicker than RATE per second.
+    const N = items.length, SOFT = 4, RATE = 6.5;
+    let target = 0, cur = 0, lastT = 0, raf = 0, drawn = -1;
+    const draw = () => {
+      if (Math.abs(cur - drawn) < .002) return; drawn = cur;
       items.forEach((it, i) => {
-        const t = clamp((p * (N + SOFT) - i) / SOFT), e = t * t * (3 - 2 * t);
+        const t = clamp((cur - i) / SOFT), e = t * t * (3 - 2 * t);
         it.style.opacity = e.toFixed(3);
-        it.style.filter = e >= 1 ? 'none' : `blur(${(14 * (1 - e)).toFixed(2)}px)`;
-        it.style.transform = e >= 1 ? 'none' : `translateY(${(.12 * (1 - e)).toFixed(3)}em)`;
+        it.style.filter = e >= 1 ? 'none' : `blur(${(16 * (1 - e)).toFixed(2)}px)`;
+        it.style.transform = e >= 1 ? 'none' : `translateY(${(.14 * (1 - e)).toFixed(3)}em)`;
       });
     };
+    const tick = (now) => {
+      raf = 0;
+      const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+      const d = target - cur;
+      // ease toward the target, but never faster than RATE items a second (a little quicker when going back)
+      const max = (d > 0 ? RATE : RATE * 1.6) * dt, step = d * (1 - Math.exp(-dt * 3));
+      cur += Math.sign(d) * Math.min(Math.abs(step) + .02 * dt, max, Math.abs(d));
+      draw();
+      if (Math.abs(target - cur) > .001) raf = requestAnimationFrame(tick); else lastT = 0;
+    };
+    const update = () => {
+      const r = h.getBoundingClientRect(), vh = innerHeight;
+      // starts as the line enters the lower part of the screen, fully revealed once its top is about a fifth down
+      const p = clamp((vh * .92 - r.top) / (vh * .7));
+      const t = p * (N + SOFT);
+      if (t !== target) { target = t; if (!raf) raf = requestAnimationFrame(tick); }
+    };
+    draw();
     updaters.push(update); update();
   })();
 

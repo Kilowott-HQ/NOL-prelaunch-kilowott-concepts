@@ -78,7 +78,7 @@
     return i;
   };
 
-  /* ---------- intro: words light up, inline images open ---------- */
+  /* ---------- intro: words and image pills appear one by one out of a blur ---------- */
   (() => {
     const h = $('#introH'), words = [];
     const wrap = (node) => {
@@ -98,15 +98,13 @@
     const imgs = $$('.inl', h);
     const vid = $('video', h);
     if (vid && !reduce) new IntersectionObserver(en => { en[0].isIntersecting ? vid.play().catch(() => {}) : vid.pause(); }).observe(vid);
-    if (reduce) { words.forEach(w => w.classList.add('on')); imgs.forEach(im => im.style.width = '2.8em'); return; }
-    const update = () => {
-      const r = h.getBoundingClientRect(), vh = innerHeight;
-      const p = clamp((vh * .85 - r.top) / (r.height + vh * .35));
-      const n = Math.round(p * words.length * 1.1);
-      words.forEach((w, i) => w.classList.toggle('on', i < n));
-      imgs.forEach((im, i) => { im.style.width = mix(0, 2.8, ease(.05 + i * .35, .3 + i * .35, p)).toFixed(3) + 'em'; });
-    };
-    updaters.push(update); update();
+    // every word and image pill sharpens out of a blur in reading order, once the line is in view
+    const items = $$('.w, .inl', h);
+    items.forEach((it, i) => it.style.setProperty('--i', i));
+    if (reduce) { h.classList.add('in'); return; }
+    h.classList.add('pre');
+    const io = new IntersectionObserver(en => { if (en[0].isIntersecting) { h.classList.add('in'); io.disconnect(); } }, { rootMargin: '0px 0px -25% 0px' });
+    io.observe(h);
   })();
 
   /* ---------- the POD: blueprint draws, photo fades in, grows full screen, feature tour ---------- */

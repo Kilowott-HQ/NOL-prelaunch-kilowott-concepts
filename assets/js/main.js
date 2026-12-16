@@ -78,7 +78,7 @@
     return i;
   };
 
-  /* ---------- intro: words and image pills appear one by one out of a blur ---------- */
+  /* ---------- intro: words and image pills sharpen out of a blur one by one, with the scroll ---------- */
   (() => {
     const h = $('#introH'), words = [];
     const wrap = (node) => {
@@ -100,11 +100,23 @@
     if (vid && !reduce) new IntersectionObserver(en => { en[0].isIntersecting ? vid.play().catch(() => {}) : vid.pause(); }).observe(vid);
     // every word and image pill sharpens out of a blur in reading order, once the line is in view
     const items = $$('.w, .inl', h);
-    items.forEach((it, i) => it.style.setProperty('--i', i));
-    if (reduce) { h.classList.add('in'); return; }
-    h.classList.add('pre');
-    const io = new IntersectionObserver(en => { if (en[0].isIntersecting) { h.classList.add('in'); io.disconnect(); } }, { rootMargin: '0px 0px -25% 0px' });
-    io.observe(h);
+    if (reduce) return;
+    // scroll drives it: the line starts as it enters the lower part of the screen and is fully
+    // sharp by the time its top reaches about a third of the way down; each item takes a few steps to settle
+    const N = items.length, SOFT = 3;
+    let last = -1;
+    const update = () => {
+      const r = h.getBoundingClientRect(), vh = innerHeight;
+      const p = clamp((vh * .88 - r.top) / (vh * .55));
+      if (Math.abs(p - last) < .0005) return; last = p;
+      items.forEach((it, i) => {
+        const t = clamp((p * (N + SOFT) - i) / SOFT), e = t * t * (3 - 2 * t);
+        it.style.opacity = e.toFixed(3);
+        it.style.filter = e >= 1 ? 'none' : `blur(${(14 * (1 - e)).toFixed(2)}px)`;
+        it.style.transform = e >= 1 ? 'none' : `translateY(${(.12 * (1 - e)).toFixed(3)}em)`;
+      });
+    };
+    updaters.push(update); update();
   })();
 
   /* ---------- the POD: blueprint draws, photo fades in, grows full screen, feature tour ---------- */

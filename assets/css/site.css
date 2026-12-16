@@ -467,6 +467,8 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 
 /* customiser: product details accordion */
 .build-acc details{border-bottom:1px solid var(--line)}
+.build-acc details:last-child{border-bottom:0}
+.build-acc details:last-child[open] .acc-b{padding-bottom:.4rem}
 .build-acc summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem 0;font-size:1.05rem;font-weight:500;letter-spacing:-.01em;cursor:pointer;list-style:none}
 .build-acc summary::-webkit-details-marker{display:none}
 .acc-x{position:relative;width:16px;height:16px;flex:none;transition:transform .4s var(--ease)}

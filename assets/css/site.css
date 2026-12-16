@@ -129,7 +129,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .stats dd b{display:block;font-weight:500;color:var(--ink)}
 
 /* ---------- the POD showcase ---------- */
-.show{position:relative;height:720vh;background:var(--sage);color:#fff}
+.show{position:relative;height:535vh;background:var(--sage);color:#fff}
 .show-pin{position:sticky;top:var(--hd);height:calc(100vh - var(--hd));height:calc(100svh - var(--hd));overflow:hidden}
 .show-head{position:absolute;z-index:5;left:var(--edge);right:var(--edge);top:clamp(1.4rem,4.5vh,3rem);display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;will-change:opacity,transform}
 .show-head h2{margin-top:.7rem;font-size:clamp(2rem,3.2vw,3.1rem)}
@@ -165,8 +165,11 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .tour-i.on .tour-d p{padding-bottom:1.1rem}
 .tour-bar{position:absolute;left:0;right:0;top:-1px;height:1px;overflow:hidden}
 .tour-bar i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
-.show-end{position:absolute;z-index:5;left:var(--edge);right:var(--edge);bottom:clamp(1.5rem,5vh,3rem);display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;opacity:0;pointer-events:none}
+.show-end{position:absolute;z-index:5;left:var(--edge);right:var(--edge);bottom:clamp(1.5rem,5vh,3rem);display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;pointer-events:none}
+.show-end .w{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(.3em);transition:opacity .45s var(--ease),filter .45s var(--ease),transform .45s var(--ease)}
+.show-end.on .w{opacity:1;filter:blur(0);transform:none;transition-duration:.9s;transition-delay:calc(var(--i) * 90ms + 150ms)}
 .show-end.on{pointer-events:auto}
+.show-end .pill.w{display:inline-flex}
 .show-end-k{font-size:.9rem;color:rgba(255,255,255,.8)}
 .show-end-h{font-size:clamp(2.8rem,6.4vw,6rem);letter-spacing:-.05em;line-height:1}
 .show.static{height:auto}
@@ -412,7 +415,8 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
   .tour-i button{padding:.5rem 0}
   .tour-t{font-size:1rem}
   .tour-i.on .tour-d p{padding-bottom:.6rem}
-  .show-end{flex-direction:column;align-items:flex-start}
+  .show-end{flex-direction:column;align-items:flex-start;gap:.9rem}
+  .show-end-h{font-size:2.6rem}
   .story-grid,.faq-grid,.launch-card{grid-template-columns:1fr}
   .launch-img{aspect-ratio:16/10}
   .steps{grid-template-columns:1fr}

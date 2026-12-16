@@ -122,7 +122,7 @@
     const SPOTS = [{ fx: 627, fy: 228, s: 1.35 }, { fx: 300, fy: 500, s: 1.55 }, { fx: 666, fy: 520, s: 1.45 }, { fx: 958, fy: 660, s: 1.5 }];
     const DRAW = [[.02, .09], [.06, .13], [.09, .17], [.13, .21], [.17, .23]], WIPE = [.25, .4];
     // after the reveal the whole unit slides beside the tour card (no zoom); the card stays up until FEND
-    const SLIDE = [.38, .46], F0 = .44, FEND = .74;
+    const SLIDE = [.38, .46], F0 = .44, FEND = 2, HOLD = .7;
     // the unit itself (roof to base) in drawing units
     const U = { x0: 112, x1: 1143, y0: 212, y1: 848 };
     let L = {};
@@ -135,7 +135,9 @@
       // free space for the unit: right of the card on desktop, above it on phones
       L.r0 = L.mob ? 0 : tour.offsetLeft + tour.offsetWidth + 32;
       L.r1 = L.mob ? W : W - Math.max(24, tour.offsetLeft);
-      L.b1 = L.mob ? H - tour.offsetHeight - 24 : H;
+      // on phones the title sits just above the card, and the unit fills the space above both
+      end.style.bottom = L.mob ? (H - tour.offsetTop + 18) + 'px' : '';
+      L.b1 = L.mob ? tour.offsetTop - end.offsetHeight - 36 : H;
       update();
     }
     let active = -1;
@@ -144,7 +146,8 @@
     let sel = -1, cur = null, lastT = 0, raf = 0;
     const kick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
     function update() {
-      const stat = sec.classList.contains('static'), q = stat ? 1 : pinProgress(sec);
+      // the reveal keeps its pace; the last stretch of the section is a hold with the card and title up
+      const stat = sec.classList.contains('static'), q = stat ? 1 : pinProgress(sec) * HOLD;
       if (!stat && (q < F0 - .03 || q > FEND + .03)) sel = -1;
       groups.forEach((g, i) => g.style.setProperty('--d', (1 - ease(DRAW[i][0], DRAW[i][1], q)).toFixed(4)));
       txt.style.opacity = (ease(.18, .23, q) * (1 - ease(.27, .32, q))).toFixed(3);
@@ -208,14 +211,21 @@
       spot.style.top = (ty + sc * sp.fy * k).toFixed(1) + 'px';
       spot.style.opacity = arrive.toFixed(3);
       // end
-      const e = stat ? 1 : ease(FEND + .05, FEND + .09, q);
-      end.style.opacity = e.toFixed(3); end.style.transform = `translateY(${(24 * (1 - e)).toFixed(1)}px)`;
-      const shown = e > .5; end.classList.toggle('on', shown); endLink.tabIndex = shown ? 0 : -1;
+      // the title and the link come in word by word with the card (CSS does the timing)
+      const shown = stat || tv > .5;
+      if (shown !== end.classList.contains('on')) { end.classList.toggle('on', shown); endLink.tabIndex = shown ? 0 : -1; }
     }
     $$('button', tour).forEach(b => b.addEventListener('click', () => {
       const n = +b.dataset.spot;
       sel = sel === n ? -1 : n; kick();
     }));
+    // wrap each word of the end title so it can fade in on its own
+    let wi = 0;
+    $$('.show-end-k, .show-end-h', end).forEach(p => {
+      const words = p.textContent.trim().split(/\s+/);
+      p.replaceChildren(...words.flatMap((w, j) => { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w; sp.style.setProperty('--i', wi++); return j ? [' ', sp] : [sp]; }));
+    });
+    endLink.classList.add('w'); endLink.style.setProperty('--i', wi + 1);
     if (reduce) sec.classList.add('static'); else updaters.push(update);
     addEventListener('resize', measure);
     addEventListener('load', measure);

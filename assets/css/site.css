@@ -248,7 +248,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .build-head{position:absolute;left:clamp(1.2rem,3vw,2.6rem);right:clamp(1.2rem,3vw,2.6rem);top:clamp(1.2rem,3vw,2.2rem);z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:2rem;align-items:start}
 .build-head>*{grid-column:1;justify-self:start}
 /* the tagline and spec pills sit on the right, level with the title */
-.build-head .build-cap{grid-column:2;grid-row:2 / span 2;align-self:start;justify-self:end;text-align:right;margin:1rem 0 0;max-width:460px}
+.build-head .build-cap{grid-column:2;grid-row:2 / span 2;align-self:end;justify-self:end;text-align:right;margin:0;max-width:460px}
 .build-head .build-specs{justify-content:flex-end}
 .build-head h2{margin:.6rem 0 1.2rem;font-size:clamp(2.2rem,3.6vw,3.4rem)}
 .build-cap{margin-top:1rem;max-width:420px}

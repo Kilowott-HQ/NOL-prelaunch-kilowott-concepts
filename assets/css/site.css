@@ -61,6 +61,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .btn .ico{width:16px;height:16px;transition:transform .4s var(--ease)}
 .btn:hover .ico{transform:translateX(4px)}
 .btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#2e2e2e}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-2)}
 .btn-light{background:#fff;color:var(--ink)}.btn-light:hover{background:#ecece8}
 .btn-block{width:100%}
 .circ{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line)}

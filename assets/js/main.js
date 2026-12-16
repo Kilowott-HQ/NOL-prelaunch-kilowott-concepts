@@ -166,7 +166,8 @@
       // camera: fx/fy is the drawing point placed at screen point X/Y, s the zoom on top of k
       const centre = { fx: PX + PW / 2, fy: PY + PH / 2, s: 1, X: mw / 2, Y: mh / 2 };
       const rw = L.r1 - L.r0, rh = L.b1;
-      const fit = Math.min(1, rw * .94 / ((U.x1 - U.x0) * k), rh * (L.mob ? .9 : .8) / ((U.y1 - U.y0) * k));
+      // desktop never zooms out past cover, so no sage bars show above or below the photo
+      const fit = L.mob ? Math.min(1, rw * .94 / ((U.x1 - U.x0) * k), rh * .9 / ((U.y1 - U.y0) * k)) : 1;
       const side = { fx: (U.x0 + U.x1) / 2, fy: (U.y0 + U.y1) / 2, s: fit, X: (L.r0 + L.r1) / 2, Y: rh * (L.mob ? .5 : .54) };
       const sl = stat ? 1 : ease(SLIDE[0], SLIDE[1], q);
       const base = sel >= 0 ? { fx: SPOTS[sel].fx, fy: SPOTS[sel].fy, s: SPOTS[sel].s, X: side.X, Y: L.mob ? rh * .5 : mh * .5 }

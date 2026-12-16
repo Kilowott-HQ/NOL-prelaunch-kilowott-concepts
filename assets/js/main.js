@@ -121,37 +121,31 @@
     // feature spots in drawing units: roof, sink, BBQ, fridge
     const SPOTS = [{ fx: 627, fy: 228, s: 1.35 }, { fx: 300, fy: 500, s: 1.55 }, { fx: 666, fy: 520, s: 1.45 }, { fx: 958, fy: 660, s: 1.5 }];
     const DRAW = [[.02, .09], [.06, .13], [.09, .17], [.13, .21], [.17, .23]], WIPE = [.25, .4];
-    const F0 = .47, FS = .1, FEND = F0 + FS * 4;
+    // after the reveal the whole unit slides beside the tour card (no zoom); the card stays up until FEND
+    const SLIDE = [.38, .46], F0 = .44, FEND = .74;
+    // the unit itself (roof to base) in drawing units
+    const U = { x0: 112, x1: 1143, y0: 212, y1: 848 };
     let L = {};
-    const blend = (a, b, t) => ({ fx: mix(a.fx, b.fx, t), fy: mix(a.fy, b.fy, t), s: mix(a.s, b.s, t), ov: mix(a.ov || 0, b.ov || 0, t) });
-    const state = (p) => {
-      const ov = { fx: IW / 2, fy: IH / 2, s: 1, ov: 1 }, list = [ov].concat(SPOTS);
-      if (p >= FEND) return blend(SPOTS[3], ov, ease(FEND, FEND + .04, p));
-      for (let i = SPOTS.length - 1; i >= 0; i--) { const t0 = F0 + i * FS; if (p >= t0) return blend(list[i], list[i + 1], ease(t0, t0 + .035, p)); }
-      return ov;
-    };
     function measure() {
       const W = pin.clientWidth, H = pin.clientHeight;
       const zone = head.offsetTop + head.offsetHeight + 20, aw = W * .9, ah = H - zone - 20;
       // the drawing with its labels spans x 90-1250 and y 135-890 in drawing units
       const u = Math.min(aw / 1160, ah / 755);
       L = { W, H, u, x: W / 2 - 670 * u, y: zone + ah / 2 - 512 * u, w: IW * u, h: IH * u, mob: W < 900 };
+      // free space for the unit: right of the card on desktop, above it on phones
+      L.r0 = L.mob ? 0 : tour.offsetLeft + tour.offsetWidth + 32;
+      L.r1 = L.mob ? W : W - Math.max(24, tour.offsetLeft);
+      L.b1 = L.mob ? H - tour.offsetHeight - 24 : H;
       update();
     }
     let active = -1;
-    // Scrolling down plays the tour. Scrolling back up does not zoom: the camera eases out to the whole
-    // scene and the tour card becomes a menu, where a click zooms to that feature (click again to zoom out).
-    const OV = { fx: IW / 2, fy: IH / 2, s: 1, ov: 1 };
-    let manual = false, sel = -1, lastQ = -1, cur = null, lastT = 0, raf = 0;
+    // Scrolling never zooms. Once the photo is in, the unit sits beside the tour card;
+    // clicking a feature zooms to it, clicking it again (or leaving) zooms back out.
+    let sel = -1, cur = null, lastT = 0, raf = 0;
     const kick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
     function update() {
       const stat = sec.classList.contains('static'), q = stat ? 1 : pinProgress(sec);
-      if (!stat && lastQ >= 0) {
-        if (q < lastQ - .0004 && q > F0 - .03) manual = true;
-        else if (q > lastQ + .0004) { manual = false; sel = -1; }
-        if (q < F0 - .03) { manual = false; sel = -1; }
-      }
-      lastQ = q;
+      if (!stat && (q < F0 - .03 || q > FEND + .03)) sel = -1;
       groups.forEach((g, i) => g.style.setProperty('--d', (1 - ease(DRAW[i][0], DRAW[i][1], q)).toFixed(4)));
       txt.style.opacity = (ease(.18, .23, q) * (1 - ease(.27, .32, q))).toFixed(3);
       const ht = ease(.24, .3, q);
@@ -169,41 +163,48 @@
       // base scale: the whole photo fills the screen on desktop; on phones the drawing fits the width
       const k = L.mob ? mw * .92 / IW : Math.max(mw / PW, mh / PH);
       const aw = IW * k, ah = IH * k;
-      const target = manual ? (sel >= 0 ? { ...SPOTS[sel], ov: 0 } : OV) : state(q);
+      // camera: fx/fy is the drawing point placed at screen point X/Y, s the zoom on top of k
+      const centre = { fx: PX + PW / 2, fy: PY + PH / 2, s: 1, X: mw / 2, Y: mh / 2 };
+      const rw = L.r1 - L.r0, rh = L.b1;
+      const fit = Math.min(1, rw * .94 / ((U.x1 - U.x0) * k), rh * (L.mob ? .9 : .8) / ((U.y1 - U.y0) * k));
+      const side = { fx: (U.x0 + U.x1) / 2, fy: (U.y0 + U.y1) / 2, s: fit, X: (L.r0 + L.r1) / 2, Y: rh * (L.mob ? .5 : .54) };
+      const sl = stat ? 1 : ease(SLIDE[0], SLIDE[1], q);
+      const base = sel >= 0 ? { fx: SPOTS[sel].fx, fy: SPOTS[sel].fy, s: SPOTS[sel].s, X: side.X, Y: L.mob ? rh * .5 : mh * .5 }
+        : { fx: mix(centre.fx, side.fx, sl), fy: mix(centre.fy, side.fy, sl), s: mix(1, side.s, sl), X: mix(centre.X, side.X, sl), Y: mix(centre.Y, side.Y, sl) };
+      const KEYS = ['fx', 'fy', 's', 'X', 'Y'];
       const now = performance.now(), dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
-      if (!cur) cur = { ...target };
-      else { const a = 1 - Math.exp(-dt * (manual ? 5 : 14)); for (const key of ['fx', 'fy', 's', 'ov']) cur[key] += (target[key] - cur[key]) * a; }
-      const moving = ['fx', 'fy', 's', 'ov'].some(key => Math.abs(target[key] - cur[key]) > (key === 'fx' || key === 'fy' ? .3 : .002));
-      if (moving) kick(); else Object.assign(cur, target);
+      if (!cur) cur = { ...base };
+      else { const a = 1 - Math.exp(-dt * 6); for (const key of KEYS) cur[key] += (base[key] - cur[key]) * a; }
+      const moving = KEYS.some(key => Math.abs(base[key] - cur[key]) > (key === 's' ? .002 : .3));
+      if (moving) kick(); else Object.assign(cur, base);
       const cam = cur;
       const sc = L.mob ? 1 + (cam.s - 1) * 3.2 : cam.s;
-      let X = L.mob ? mw * .5 : mw * .66, Y = L.mob ? mh * .34 : mh * .5;
-      X = mix(X, mw / 2, cam.ov); Y = mix(Y, mh / 2, cam.ov);
-      const fx = mix(cam.fx, PX + PW / 2, cam.ov), fy = mix(cam.fy, PY + PH / 2, cam.ov);
-      let tx = X - sc * fx * k, ty = Y - sc * fy * k;
-      // keep the photo covering the screen where it is big enough, centre it where it is not
-      const pw = sc * PW * k, ph = sc * PH * k;
-      tx = pw >= mw ? Math.min(-sc * PX * k, Math.max(mw - sc * (PX + PW) * k, tx)) : (mw - pw) / 2 - sc * PX * k;
-      ty = ph >= mh ? Math.min(-sc * PY * k, Math.max(mh - sc * (PY + PH) * k, ty)) : (mh - ph) / 2 - sc * PY * k;
+      let tx = cam.X - sc * cam.fx * k, ty = cam.Y - sc * cam.fy * k;
+      // keep the photo covering the screen where it is big enough; where it is not, keep it inside the screen
+      const fitIn = (t, size, view, p0, len) => {
+        const lo = view - sc * (p0 + len) * k, hi = -sc * p0 * k;
+        return size >= view ? Math.min(hi, Math.max(lo, t)) : Math.min(lo, Math.max(hi, t));
+      };
+      tx = fitIn(tx, sc * PW * k, mw, PX, PW);
+      // on phones the card covers the bottom, so the photo only needs to reach the card
+      ty = fitIn(ty, sc * PH * k, L.mob ? L.b1 + 24 : mh, PY, PH);
       const ax = 0, ay = 0;
       art.style.left = '0px'; art.style.top = '0px';
       art.style.width = aw.toFixed(1) + 'px'; art.style.height = ah.toFixed(1) + 'px';
       art.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
       sketch.style.strokeWidth = (1.4 * IW / (aw * sc)).toFixed(3);
       // tour
-      const tv = stat ? 0 : manual && q < FEND + .03 ? 1 : ease(F0 - .03, F0, q) * (1 - ease(FEND, FEND + .03, q));
-      tour.classList.toggle('manual', manual);
+      const tv = stat ? 0 : ease(F0 - .03, F0, q) * (1 - ease(FEND, FEND + .03, q));
       tour.style.opacity = tv.toFixed(3);
       tour.style.transform = L.mob ? `translateY(${(20 * (1 - tv)).toFixed(1)}px)` : `translateY(calc(-50% + ${(20 * (1 - tv)).toFixed(1)}px))`;
       tour.classList.toggle('on', tv > .5);
       shade.style.opacity = Math.max(tv, ease(FEND + .03, FEND + .07, q)).toFixed(3);
-      const i = manual ? sel : q < F0 ? 0 : Math.min(3, Math.floor((q - F0) / FS));
-      if (i !== active) { active = i; items.forEach((el, k2) => el.classList.toggle('on', k2 === i)); }
-      bars.forEach((b, k2) => b.style.transform = `scaleX(${manual ? (k2 === sel ? 1 : 0) : clamp((q - F0 - k2 * FS) / FS).toFixed(3)})`);
-      // hotspot on the active feature
-      const sp = SPOTS[Math.max(0, i)], arrive = manual ? (sel >= 0 && !moving ? 1 : 0) : ease(F0 + i * FS + .03, F0 + i * FS + .045, q) * tv;
-      spot.style.left = (ax + tx + sc * sp.fx * k).toFixed(1) + 'px';
-      spot.style.top = (ay + ty + sc * sp.fy * k).toFixed(1) + 'px';
+      if (sel !== active) { active = sel; items.forEach((el, k2) => el.classList.toggle('on', k2 === sel)); }
+      bars.forEach((b, k2) => b.style.transform = `scaleX(${k2 === sel ? 1 : 0})`);
+      // hotspot on the chosen feature, once the camera has arrived
+      const sp = SPOTS[Math.max(0, sel)], arrive = sel >= 0 && !moving ? tv : 0;
+      spot.style.left = (tx + sc * sp.fx * k).toFixed(1) + 'px';
+      spot.style.top = (ty + sc * sp.fy * k).toFixed(1) + 'px';
       spot.style.opacity = arrive.toFixed(3);
       // end
       const e = stat ? 1 : ease(FEND + .05, FEND + .09, q);
@@ -212,8 +213,7 @@
     }
     $$('button', tour).forEach(b => b.addEventListener('click', () => {
       const n = +b.dataset.spot;
-      manual = true; sel = sel === n ? -1 : n;
-      lastQ = pinProgress(sec); kick();
+      sel = sel === n ? -1 : n; kick();
     }));
     if (reduce) sec.classList.add('static'); else updaters.push(update);
     addEventListener('resize', measure);

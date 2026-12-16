@@ -56,6 +56,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;height:40px;padding:0 1.15rem;border-radius:999px;border:1px solid transparent;font:500 .84rem/1 var(--sans);white-space:nowrap;transition:background-color .3s,color .3s,border-color .3s}
 .pill .ico{width:15px;height:15px}
 .pill-dark{background:var(--ink);color:#fff}.pill-dark:hover{background:#2e2e2e}
+.pill-green{background:var(--green);color:#fff}.pill-green:hover{background:var(--green-2)}
 .pill-light{background:#fff;color:var(--ink)}.pill-light:hover{background:#ecece8}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:52px;padding:0 1.6rem;border-radius:999px;border:1px solid transparent;font:500 .93rem/1 var(--sans);white-space:nowrap;transition:background-color .3s,color .3s,transform .3s var(--ease)}
 .btn .ico{width:16px;height:16px;transition:transform .4s var(--ease)}

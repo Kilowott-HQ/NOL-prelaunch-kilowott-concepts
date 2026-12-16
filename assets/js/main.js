@@ -393,22 +393,33 @@
   // place the photo in the free space left of the panel, standing just above the add-on strip,
   // either below the heading or beside it, whichever lets the POD be bigger
   function layoutStage() {
-    if (innerWidth <= 900) { stage.removeAttribute('style'); return; }
-    const view = $('.build-view', bsec), box = view.getBoundingClientRect(), hb = $('.build-head', bsec).getBoundingClientRect();
-    const free = box.width, floor = box.height - 56;
-    const headB = hb.bottom - box.top + 18, headR = hb.right - box.left + 24;
-    const [ul, ur, ut] = UNIT[st.pod], uw = ur - ul, rise = .87 - ut;
-    // A: below the heading, centred; B: beside the heading, full height. Use whichever is bigger.
+    const view = $('.build-view', bsec);
+    if (innerWidth <= 900) { stage.removeAttribute('style'); view.style.height = ''; return; }
+    view.style.height = '';
+    const box = view.getBoundingClientRect(), hb = $('.build-head', bsec).getBoundingClientRect();
+    const free = box.width, headB = hb.bottom - box.top + 18, headR = hb.right - box.left + 24;
     // leave clear air around the POD: 7% of the width each side, and a gap from the heading
     const pad = Math.max(48, free * .07);
-    const iwA = Math.min((free - 2 * pad) / uw, (floor - headB - 12) / rise / IMG_R);
-    const iwB = Math.min((free - headR - 2 * pad) / uw, (floor - 48) / rise / IMG_R);
-    const useB = iwB > iwA, iw = (useB ? iwB : iwA) * .84, ih = iw * IMG_R;
-    const cx = useB ? (headR + free) / 2 : free / 2;
+    // A: below the heading, centred; B: beside the heading, full height. Use whichever is bigger.
+    const fit = (pod, floor) => {
+      const [ul, ur, ut] = UNIT[pod], uw = ur - ul, rise = .87 - ut;
+      const iwA = Math.min((free - 2 * pad) / uw, (floor - headB - 12) / rise / IMG_R);
+      const iwB = Math.min((free - headR - 2 * pad) / uw, (floor - 48) / rise / IMG_R);
+      const useB = iwB > iwA, iw = (useB ? iwB : iwA) * .84;
+      return { ul, ur, ut, rise, useB, iw, ih: iw * IMG_R };
+    };
+    // the frame is only as tall as the heading and the tallest POD need, so wide screens get no empty bands;
+    // the same height for every POD keeps the frame still when switching
+    const gap = Math.max(40, Math.min(72, free * .05));
+    let floor = box.height - 56;
+    const need = Math.max(...Object.keys(UNIT).map(p => { const r = fit(p, floor); return r.useB ? box.height : headB + r.ih * r.rise + 2 * gap; }));
+    if (need < box.height - 8) { view.style.height = need.toFixed(0) + 'px'; floor = need - gap; }
+    const r = fit(st.pod, floor), { iw, ih } = r;
+    const cx = r.useB ? (headR + free) / 2 : free / 2;
     stage.style.setProperty('--bw', iw.toFixed(0) + 'px');
-    stage.style.setProperty('--bx', (cx - iw * (ul + ur) / 2).toFixed(0) + 'px');
+    stage.style.setProperty('--bx', (cx - iw * (r.ul + r.ur) / 2).toFixed(0) + 'px');
     // option A: centre the POD in the space under the heading rather than resting it on the floor
-    const by = useB ? floor - ih * .87 : Math.min(floor - ih * .87, headB + (floor - headB - ih * rise) / 2 - ih * ut);
+    const by = r.useB ? floor - ih * .87 : Math.min(floor - ih * .87, headB + (floor - headB - ih * r.rise) / 2 - ih * r.ut);
     stage.style.setProperty('--by', by.toFixed(0) + 'px');
   }
   addEventListener('resize', layoutStage);

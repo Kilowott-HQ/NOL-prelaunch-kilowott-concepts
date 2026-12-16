@@ -421,6 +421,7 @@
   const marks = $('#buildMarks'), mk = {};
   let flashT;
   function renderMarks() {
+    if (!marks) return;
     marks.replaceChildren();
     ADDONS.forEach(a => {
       const p = SPOT[st.pod][a.id];
@@ -441,6 +442,7 @@
     $$('.ad', addonsEl).forEach(b => b.classList.toggle('is-hot', on && b.dataset.id === id));
   }
   function renderAddons() {
+    if (!addonsEl) return;
     addonsEl.replaceChildren();
     ADDONS.forEach(a => {
       const s = a.s[st.pod], li = el('li'), b = el('button', 'ad');
@@ -487,7 +489,7 @@
   function update() {
     showImage();
     $$('.opt[data-part]').forEach(o => { $('[data-val]', o).textContent = NAME[st[o.dataset.part]]; });
-    $('#addonCount').textContent = st.add.size ? String(st.add.size) : '';
+    if ($('#addonCount')) $('#addonCount').textContent = st.add.size ? String(st.add.size) : '';
     syncMarks();
     $('#buildSum').textContent = summary();
   }

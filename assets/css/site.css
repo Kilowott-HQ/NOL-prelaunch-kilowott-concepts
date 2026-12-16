@@ -454,3 +454,22 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
   *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
 }
 .link-line{display:block;margin:0 0 1.2rem;text-align:center;font-size:.86rem;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+
+/* customiser: product details accordion */
+.build-acc details{border-bottom:1px solid var(--line)}
+.build-acc summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem 0;font-size:1.05rem;font-weight:500;letter-spacing:-.01em;cursor:pointer;list-style:none}
+.build-acc summary::-webkit-details-marker{display:none}
+.acc-x{position:relative;width:16px;height:16px;flex:none;transition:transform .4s var(--ease)}
+.acc-x::before,.acc-x::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:1.6px;margin:-.8px 0 0 -8px;background:var(--ink);border-radius:1px}
+.acc-x::after{transform:rotate(90deg)}
+.build-acc details[open] .acc-x{transform:rotate(45deg)}
+.acc-b{padding:0 0 1.4rem;color:var(--ink-2);font-size:.95rem;line-height:1.6}
+.acc-b .tbc{color:var(--muted)}
+.acc-ticks{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.acc-ticks li{display:flex;gap:.7rem;align-items:baseline}
+.acc-ticks .ico{width:14px;height:14px;flex:none;color:var(--green);transform:translateY(2px)}
+.acc-tbl{margin:0}
+.acc-tbl div{display:grid;grid-template-columns:2fr 3fr;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line)}
+.acc-tbl div:last-child{border-bottom:0}
+.acc-tbl dt{color:var(--muted)}
+.acc-tbl dd{margin:0;color:var(--ink)}

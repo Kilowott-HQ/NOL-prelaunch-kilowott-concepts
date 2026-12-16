@@ -139,8 +139,19 @@
       update();
     }
     let active = -1;
+    // Scrolling down plays the tour. Scrolling back up does not zoom: the camera eases out to the whole
+    // scene and the tour card becomes a menu, where a click zooms to that feature (click again to zoom out).
+    const OV = { fx: IW / 2, fy: IH / 2, s: 1, ov: 1 };
+    let manual = false, sel = -1, lastQ = -1, cur = null, lastT = 0, raf = 0;
+    const kick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
     function update() {
       const stat = sec.classList.contains('static'), q = stat ? 1 : pinProgress(sec);
+      if (!stat && lastQ >= 0) {
+        if (q < lastQ - .0004 && q > F0 - .03) manual = true;
+        else if (q > lastQ + .0004) { manual = false; sel = -1; }
+        if (q < F0 - .03) { manual = false; sel = -1; }
+      }
+      lastQ = q;
       groups.forEach((g, i) => g.style.setProperty('--d', (1 - ease(DRAW[i][0], DRAW[i][1], q)).toFixed(4)));
       txt.style.opacity = (ease(.18, .23, q) * (1 - ease(.27, .32, q))).toFixed(3);
       const ht = ease(.24, .3, q);
@@ -158,7 +169,13 @@
       // base scale: the whole photo fills the screen on desktop; on phones the drawing fits the width
       const k = L.mob ? mw * .92 / IW : Math.max(mw / PW, mh / PH);
       const aw = IW * k, ah = IH * k;
-      const cam = state(q);
+      const target = manual ? (sel >= 0 ? { ...SPOTS[sel], ov: 0 } : OV) : state(q);
+      const now = performance.now(), dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+      if (!cur) cur = { ...target };
+      else { const a = 1 - Math.exp(-dt * (manual ? 5 : 14)); for (const key of ['fx', 'fy', 's', 'ov']) cur[key] += (target[key] - cur[key]) * a; }
+      const moving = ['fx', 'fy', 's', 'ov'].some(key => Math.abs(target[key] - cur[key]) > (key === 'fx' || key === 'fy' ? .3 : .002));
+      if (moving) kick(); else Object.assign(cur, target);
+      const cam = cur;
       const sc = L.mob ? 1 + (cam.s - 1) * 3.2 : cam.s;
       let X = L.mob ? mw * .5 : mw * .66, Y = L.mob ? mh * .34 : mh * .5;
       X = mix(X, mw / 2, cam.ov); Y = mix(Y, mh / 2, cam.ov);
@@ -174,16 +191,17 @@
       art.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
       sketch.style.strokeWidth = (1.4 * IW / (aw * sc)).toFixed(3);
       // tour
-      const tv = stat ? 0 : ease(F0 - .03, F0, q) * (1 - ease(FEND, FEND + .03, q));
+      const tv = stat ? 0 : manual && q < FEND + .03 ? 1 : ease(F0 - .03, F0, q) * (1 - ease(FEND, FEND + .03, q));
+      tour.classList.toggle('manual', manual);
       tour.style.opacity = tv.toFixed(3);
       tour.style.transform = L.mob ? `translateY(${(20 * (1 - tv)).toFixed(1)}px)` : `translateY(calc(-50% + ${(20 * (1 - tv)).toFixed(1)}px))`;
       tour.classList.toggle('on', tv > .5);
       shade.style.opacity = Math.max(tv, ease(FEND + .03, FEND + .07, q)).toFixed(3);
-      const i = q < F0 ? 0 : Math.min(3, Math.floor((q - F0) / FS));
+      const i = manual ? sel : q < F0 ? 0 : Math.min(3, Math.floor((q - F0) / FS));
       if (i !== active) { active = i; items.forEach((el, k2) => el.classList.toggle('on', k2 === i)); }
-      bars.forEach((b, k2) => b.style.transform = `scaleX(${clamp((q - F0 - k2 * FS) / FS).toFixed(3)})`);
+      bars.forEach((b, k2) => b.style.transform = `scaleX(${manual ? (k2 === sel ? 1 : 0) : clamp((q - F0 - k2 * FS) / FS).toFixed(3)})`);
       // hotspot on the active feature
-      const sp = SPOTS[i], arrive = ease(F0 + i * FS + .03, F0 + i * FS + .045, q) * tv;
+      const sp = SPOTS[Math.max(0, i)], arrive = manual ? (sel >= 0 && !moving ? 1 : 0) : ease(F0 + i * FS + .03, F0 + i * FS + .045, q) * tv;
       spot.style.left = (ax + tx + sc * sp.fx * k).toFixed(1) + 'px';
       spot.style.top = (ay + ty + sc * sp.fy * k).toFixed(1) + 'px';
       spot.style.opacity = arrive.toFixed(3);
@@ -192,7 +210,11 @@
       end.style.opacity = e.toFixed(3); end.style.transform = `translateY(${(24 * (1 - e)).toFixed(1)}px)`;
       const shown = e > .5; end.classList.toggle('on', shown); endLink.tabIndex = shown ? 0 : -1;
     }
-    $$('button', tour).forEach(b => b.addEventListener('click', () => scrollToProgress(sec, F0 + (+b.dataset.spot) * FS + .045)));
+    $$('button', tour).forEach(b => b.addEventListener('click', () => {
+      const n = +b.dataset.spot;
+      manual = true; sel = sel === n ? -1 : n;
+      lastQ = pinProgress(sec); kick();
+    }));
     if (reduce) sec.classList.add('static'); else updaters.push(update);
     addEventListener('resize', measure);
     addEventListener('load', measure);

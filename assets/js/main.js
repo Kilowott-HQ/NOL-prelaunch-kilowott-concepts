@@ -407,7 +407,9 @@
     const cx = useB ? (headR + free) / 2 : free / 2;
     stage.style.setProperty('--bw', iw.toFixed(0) + 'px');
     stage.style.setProperty('--bx', (cx - iw * (ul + ur) / 2).toFixed(0) + 'px');
-    stage.style.setProperty('--by', (floor - ih * .87).toFixed(0) + 'px');
+    // option A: centre the POD in the space under the heading rather than resting it on the floor
+    const by = useB ? floor - ih * .87 : Math.min(floor - ih * .87, headB + (floor - headB - ih * rise) / 2 - ih * ut);
+    stage.style.setProperty('--by', by.toFixed(0) + 'px');
   }
   addEventListener('resize', layoutStage);
   addEventListener('load', layoutStage);

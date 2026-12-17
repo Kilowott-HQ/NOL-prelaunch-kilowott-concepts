@@ -533,7 +533,7 @@
   }
   const summary = () => {
     const extras = ADDONS.filter(a => st.add.has(a.id)).map(a => a.name);
-    return `${PODS[st.pod].name}, ${NAME[st.frame]} POD, ${NAME[st.doors]} doors, ${NAME[st.top]} countertop` +
+    return `${PODS[st.pod].name}, ${NAME[st.frame]} POD, ${NAME[st.doors]} doors` +
       (extras.length ? `. Add-ons: ${extras.join(', ')}.` : '.');
   };
   function update() {

@@ -336,8 +336,10 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gut);margin-top:clamp(2.5rem,5vw,4rem)}
 .step{border-radius:var(--r);background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
 .step-img{aspect-ratio:4/3;overflow:hidden;background:var(--card)}
-.step-img img{width:100%;height:100%;object-fit:cover}
-.step-img-sky img{object-position:50% 60%;transform:scale(1.3)}
+.step-img img{width:100%;height:100%;object-fit:cover;object-position:50% 80%}
+/* the studio render: fill the card without extra zoom so the whole unit stays in frame */
+.step-img-sky{background:linear-gradient(180deg,#e6e5de,#f1ede9)}
+.step-img-sky img{object-position:50% 55%}
 .step-t{padding:1.3rem 1.4rem 1.5rem}
 .step-n{font-size:.78rem;font-weight:500;color:var(--green-2)}
 .step h3{margin:.5rem 0 .5rem;font-size:1.5rem;letter-spacing:-.03em}

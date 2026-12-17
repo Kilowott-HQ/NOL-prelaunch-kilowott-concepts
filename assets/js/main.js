@@ -409,7 +409,7 @@
     signature: { zip: [1222, 262], ledw: [975, 390], ledrgb: [1485, 390], open: [1747, 450], spk: [750, 420], tools: [982, 792], lamp: [1680, 792], plant: [547, 1080], mat: [1222, 1185] },
     exclusive: { zip: [1200, 305], ledw: [795, 412], ledrgb: [1575, 412], open: [1875, 480], spk: [687, 397], tools: [945, 783], lamp: [1785, 783], plant: [420, 1095], mat: [1200, 1185] }
   };
-  const st = { pod: 'signature', frame: 'g', doors: 'w', top: 'g', add: new Set() };
+  const st = { pod: 'premium', frame: 'g', doors: 'w', top: 'g', add: new Set() };
   const bsec = $('#build'), stage = $('#buildStage'), panel = $('#buildPanel'), addonsEl = $('#addons');
   const IMG_R = 1340 / 2400;
   const srcFor = () => `assets/media/build/${st.pod}-${st.frame}${st.doors}${st.top}.webp`;
@@ -438,7 +438,7 @@
     // the same height for every POD keeps the frame still when switching
     const gap = Math.max(40, Math.min(72, free * .05));
     let floor = box.height - 56;
-    const need = Math.max(...Object.keys(UNIT).map(p => { const r = fit(p, floor); return r.useB ? box.height : headB + r.ih * r.rise + 2 * gap; }));
+    const need = Math.max(...[st.pod].map(p => { const r = fit(p, floor); return r.useB ? box.height : headB + r.ih * r.rise + 2 * gap; }));
     if (need < box.height - 8) { view.style.height = need.toFixed(0) + 'px'; floor = need - gap; }
     const r = fit(st.pod, floor), { iw, ih } = r;
     const cx = r.useB ? (headR + free) / 2 : free / 2;

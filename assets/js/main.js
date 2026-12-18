@@ -143,14 +143,14 @@
     const tour = $('#tour'), items = $$('.tour-i', tour), bars = $$('.tour-bar i', tour), end = $('#showEnd'), endLink = $('a', end);
     const IW = 1264, IH = 848;
     // the wide photo around the drawing, in drawing units (it extends past the drawing on every side)
-    const PX = -.4533 * IW, PY = -.1012 * IH, PW = 1.9062 * IW, PH = 1.2177 * IH;
+    const PX = -.3181 * IW, PY = -.1139 * IH, PW = 1.6205 * IW, PH = 1.3586 * IH;
     // feature spots in drawing units: roof, sink, BBQ, fridge
-    const SPOTS = [{ fx: 627, fy: 228, s: 1.35 }, { fx: 300, fy: 500, s: 1.55 }, { fx: 666, fy: 520, s: 1.45 }, { fx: 958, fy: 660, s: 1.5 }];
+    const SPOTS = [{ fx: 622, fy: 246, s: 1.35 }, { fx: 320, fy: 543, s: 1.55 }, { fx: 684, fy: 543, s: 1.45 }, { fx: 924, fy: 691, s: 1.5 }];
     const DRAW = [[.02, .09], [.06, .13], [.09, .17], [.13, .21], [.17, .23]], WIPE = [.25, .4];
     // after the reveal the whole unit slides beside the tour card (no zoom); the card stays up until FEND
     const SLIDE = [.38, .46], F0 = .44, FEND = 2, HOLD = .7;
     // the unit itself (roof to base) in drawing units
-    const U = { x0: 112, x1: 1143, y0: 212, y1: 848 };
+    const U = { x0: 195, x1: 1052, y0: 212, y1: 818 };
     let L = {};
     function measure() {
       const W = pin.clientWidth, H = pin.clientHeight;

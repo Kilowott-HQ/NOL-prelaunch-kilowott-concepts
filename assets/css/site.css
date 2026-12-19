@@ -412,9 +412,6 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .ftr-nav{display:grid;grid-template-columns:repeat(2,auto);gap:.4rem 3rem;font-size:.88rem;color:var(--ink-2)}
 .ftr-nav a:hover{color:var(--ink)}
 .ftr-mark{display:block;width:clamp(160px,16vw,240px);height:auto;margin:clamp(2.5rem,5vw,4rem) 0 1.5rem}
-.ftr-by{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--line);text-align:center;font-size:.76rem;color:var(--muted)}
-.ftr-by a{color:var(--ink-2);font-weight:500}
-.ftr-by a:hover{color:var(--ink)}
 .ftr-bot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
 
 /* ---------- responsive ---------- */

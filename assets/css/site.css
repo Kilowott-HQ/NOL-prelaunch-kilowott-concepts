@@ -336,7 +336,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .adv-hrow>.adv-l{padding:0}
 .adv-h b{font-weight:500;font-size:1rem;color:var(--ink)}
 .adv-hrow>.adv-p{padding-top:1.6rem}
-.adv-pod{width:min(82%,160px);height:auto;fill:none;stroke:#fff;stroke-width:5.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.9rem}
+.adv-pod{width:min(74%,144px);height:auto;fill:none;stroke:#fff;stroke-width:5.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.9rem}
 .adv-hrow .adv-p b{color:#fff}
 .adv-p em{position:absolute;left:50%;bottom:1.1rem;transform:translateX(-50%);font-style:normal;display:inline-flex;align-items:center;height:28px;padding:0 .8rem;border-radius:999px;background:#d6e5a9;color:var(--green);font-size:.74rem;font-weight:600;white-space:nowrap}
 .adv-ill{width:min(82%,160px);height:auto;fill:none;stroke:var(--ink-2);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.9rem}

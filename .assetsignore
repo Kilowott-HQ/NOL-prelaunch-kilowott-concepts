@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.nojekyll
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+README.md
+gen/wide-master.png

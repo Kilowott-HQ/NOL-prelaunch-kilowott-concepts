@@ -1,0 +1,13 @@
+// Cloudflare Workers static assets for nolshop.com (Kilowott Cloudflare account).
+// Deployed by .github/workflows/deploy.yml on every push to main.
+{
+  "name": "nolshop",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}

@@ -22,9 +22,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/media/hero.webp?v=m1219b">
-<link rel="stylesheet" href="assets/vendor/lenis.css?v=202612191800">
-<link rel="stylesheet" href="assets/css/site.css?v=202612191800">
+<link rel="preload" as="image" href="assets/media/hero-pod.webp?v=m1221b" media="(min-width:701px)">
+<link rel="preload" as="image" href="assets/media/pod-wide-2560.webp?v=m1221b" media="(max-width:700px)">
+<link rel="stylesheet" href="assets/vendor/lenis.css?v=202612211000">
+<link rel="stylesheet" href="assets/css/site.css?v=202612211000">
 </head>
 <body>
 
@@ -67,7 +68,7 @@
   <!-- HERO -->
   <section class="hero" id="top">
     <div class="hero-card">
-      <img class="hero-img" id="heroImg" src="assets/media/hero.webp?v=m1219b" alt="A NOL POD on a stone terrace by a lake at golden hour, roof open, birch trees behind" width="2880" height="1620" fetchpriority="high">
+      <picture><source media="(max-width:700px)" srcset="assets/media/pod-wide-2560.webp?v=m1221b"><img class="hero-img" id="heroImg" src="assets/media/hero-pod.webp?v=m1221b" alt="The NOL POD at dusk on a terrace with the roof lifted and lit: sink, built-in grill, cabinets and a glass-door fridge, with the sea and mountains behind" width="2880" height="1620" fetchpriority="high"></picture>
       <div class="hero-shade" aria-hidden="true"></div>
       <span class="badge"><i></i>Launching soon</span>
       <h1 class="hero-h" id="heroH"><span>Cook. Gather.</span> <span>Escape.</span></h1>
@@ -112,7 +113,7 @@
       </div>
       <div class="show-media" id="showMedia">
         <div class="show-art" id="showArt">
-          <img class="show-photo" src="assets/media/pod-wide-5120.webp?v=m1219b" srcset="assets/media/pod-wide-2560.webp?v=m1219b 2560w, assets/media/pod-wide-5120.webp?v=m1219b 5120w" sizes="(max-width:900px) 300vw, 165vw" alt="The NOL POD at dusk on a lakeside terrace with the roof lifted: sink, built-in grill, cabinets and a fridge" width="5120" height="2880" loading="lazy">
+          <img class="show-photo" src="assets/media/pod-wide-5120.webp?v=m1221b" srcset="assets/media/pod-wide-2560.webp?v=m1221b 2560w, assets/media/pod-wide-5120.webp?v=m1221b 5120w" sizes="(max-width:900px) 300vw, 165vw" alt="The NOL POD at dusk on a lakeside terrace with the roof lifted: sink, built-in grill, cabinets and a glass-door fridge" width="5120" height="2880" loading="lazy">
           <svg class="show-sketch" viewBox="0 0 1264 848" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <g data-g="0">
               <path pathLength="1" d="M195.3 212.0H1051.8V225.0H195.3Z"/>
@@ -387,7 +388,7 @@
       <ol class="steps">
         <li class="step" data-rise><div class="step-img"><img src="assets/media/range-premium.webp?v=m1219b" alt="" loading="lazy"></div><div class="step-t"><p class="step-n"><b>01</b>Order now</p><h3>Place your order</h3><p>Choose your finish and fuel, then place your order online. Questions first? Our team is one message away.</p></div></li>
         <li class="step" data-rise><div class="step-img step-img-sky"><img src="assets/media/build/premium-wwg.webp?v=m1219b" alt="" loading="lazy"></div><div class="step-t"><p class="step-n"><b>02</b>Order confirmation</p><h3>We confirm the details</h3><p>We confirm your order and delivery window, and send a spec sheet, HOA pack and utilities checklist for your trades.</p></div></li>
-        <li class="step" data-rise><div class="step-img"><img src="assets/media/dusk.webp?v=m1219b" alt="" loading="lazy"></div><div class="step-t"><p class="step-n"><b>03</b>Deliver</p><h3>Flat-packed to your driveway</h3><p>It arrives on one pallet about 10 ft long and 30 in wide, with the appliances boxed separately.</p></div></li>
+        <li class="step" data-rise><div class="step-img"><img src="assets/media/dusk.webp?v=m1221b" alt="" loading="lazy"></div><div class="step-t"><p class="step-n"><b>03</b>Deliver</p><h3>Flat-packed to your driveway</h3><p>It arrives on one pallet about 10 ft long and 30 in wide, with the appliances boxed separately.</p></div></li>
       </ol>
     </div>
   </section>
@@ -476,7 +477,7 @@
   </div>
 </footer>
 
-<script src="assets/vendor/lenis.min.js?v=202612191800"></script>
-<script src="assets/js/main.js?v=202612191800"></script>
+<script src="assets/vendor/lenis.min.js?v=202612211000"></script>
+<script src="assets/js/main.js?v=202612211000"></script>
 </body>
 </html>

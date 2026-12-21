@@ -1,0 +1,4 @@
+/shop / 301
+/shop/ / 301
+/shop/index.html / 301
+/shop/* /:splat 301

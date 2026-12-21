@@ -508,3 +508,14 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .acc-tbl div:last-child{border-bottom:0}
 .acc-tbl dt{color:var(--muted)}
 .acc-tbl dd{margin:0;color:var(--ink)}
+
+/* reviews placeholders */
+.reviews{padding:calc(var(--sec) * .6) 0}
+.rv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:2rem}
+.rv-card{display:flex;flex-direction:column;gap:.6rem;padding:1.6rem;border-radius:var(--r);background:var(--card)}
+.rv-src{font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rv-card h3{font-size:1.3rem;letter-spacing:-.02em}
+.rv-card p{color:var(--ink-2)}
+.rv-tbc{margin-top:auto;padding:.9rem 1rem;border:1px dashed var(--line-2);border-radius:var(--r-sm);font-size:.82rem;color:var(--muted)!important}
+.ftr-tbc{flex-basis:100%;font-size:.8rem;color:var(--muted)}
+@media (max-width:900px){.rv-grid{grid-template-columns:1fr}}

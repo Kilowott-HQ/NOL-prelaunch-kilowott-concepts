@@ -517,6 +517,24 @@ $("#reserveBtn").addEventListener("click", function(){
   cx.addEventListener("keydown", function(e){ if (e.key === "Escape" && cur >= 0) open(-1); });
 })();
 
+/* ---------- Closer look, Finishes card: the two swatches switch the cabinet doors in the photo ---------- */
+(function(){
+  var sw = $("#cx .fx-sw"); if (!sw) return;
+  var img = $('#cx .cx-img[data-k="0"]'), name = $("#cx [data-door-name]");
+  var SRC = { white:"assets/closer/pod.webp", gray:"assets/closer/pod-anthracite.webp" }, NAME = { white:"White", gray:"Anthracite Grey" };
+  (new Image()).src = SRC.gray;
+  $$("button", sw).forEach(function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var k = b.dataset.door;
+      $$("button", sw).forEach(function(o){ var on = o === b; o.classList.toggle("on", on); o.setAttribute("aria-pressed", String(on)); });
+      if (img){ img.loading = "eager"; img.src = SRC[k]; }
+      if (name) name.textContent = NAME[k];
+      track("closer_door_color", { color: k });
+    });
+  });
+})();
+
 /* ---------- Statement: while pinned, each word and frame comes out of a blur in reading order ---------- */
 (function(){
   var sec = $("#said"); if (!sec) return;

@@ -8,6 +8,9 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
   },
+  "routes": [
+    { "pattern": "nolshop.com", "custom_domain": true }
+  ],
   "workers_dev": true,
   "preview_urls": false
 }

@@ -335,19 +335,19 @@
   /* ---------- POD data ---------- */
   const PODS = {
     premium: {
-      n: 'POD 1', name: 'Premium', tag: 'Compact. Functional. Timeless.', img: 'assets/media/range-premium.webp?v=m1219b',
+      n: 'POD 1', name: 'Premium', tag: 'Compact. Functional. Timeless.', img: 'assets/media/range-premium.webp?v=m1221d',
       specs: ['260 cm', 'Short height', 'Manual roof', '2 cabinets'],
       feat: ['Short-height enclosure', 'Manual opening', '2 cabinets', 'Sink', 'BBQ', 'Fridge'],
       dims: [['Length', '260 cm', 'about 8 ft 6 in'], ['Kitchen', '230 cm', 'about 7 ft 6 in'], ['Depth', '92 cm', 'about 3 ft']]
     },
     signature: {
-      n: 'POD 2', name: 'Signature', tag: 'More features. More moments.', img: 'assets/media/range-signature.webp?v=m1219b',
+      n: 'POD 2', name: 'Signature', tag: 'More features. More moments.', img: 'assets/media/range-signature.webp?v=m1221d',
       specs: ['260 cm', 'Full height', 'Electronic roof', 'LED', '3 cabinets'],
       feat: ['Full-height enclosure', 'Electronic opening', 'LED lighting, white or RGB', 'Exhaust fan', '3 cabinets', 'Sink, BBQ and fridge'],
       dims: [['Length', '260 cm', 'about 8 ft 6 in'], ['Kitchen', '230 cm', 'about 7 ft 6 in'], ['Height', '235 cm', 'about 7 ft 9 in'], ['Depth', '92 cm', 'about 3 ft']]
     },
     exclusive: {
-      n: 'POD 3', name: 'Exclusive', tag: 'More space. More features. More together.', img: 'assets/media/range-exclusive.webp?v=m1219b',
+      n: 'POD 3', name: 'Exclusive', tag: 'More space. More features. More together.', img: 'assets/media/range-exclusive.webp?v=m1221d',
       specs: ['320 cm', 'Full height', 'Electronic roof', 'Speakers', '4 cabinets'],
       feat: ['Full-height enclosure', 'Electronic opening', 'LED lighting, white or RGB', 'Exhaust fan', '4 cabinets', 'Bluetooth speakers', 'Sink, BBQ and fridge'],
       dims: [['Length', '320 cm', 'about 10 ft 6 in'], ['Kitchen', '290 cm', 'about 9 ft 6 in'], ['Height', '235 cm', 'about 7 ft 9 in'], ['Depth', '92 cm', 'about 3 ft']]
@@ -412,7 +412,7 @@
   const st = { pod: 'premium', frame: 'g', doors: 'w', top: 'g', add: new Set() };
   const bsec = $('#build'), stage = $('#buildStage'), panel = $('#buildPanel'), addonsEl = $('#addons');
   const IMG_R = 1340 / 2400;
-  const srcFor = () => `assets/media/build/${st.pod}-${st.frame}${st.doors}${st.top}.webp?v=m1219b`;
+  const srcFor = () => `assets/media/build/${st.pod}-${st.frame}${st.doors}${st.top}.webp?v=m1221d`;
 
   // each POD's outline inside its render (left, right, top as fractions); the bottom is .858 for all
   const UNIT = { premium: [.238, .755, .303], signature: [.252, .768, .185], exclusive: [.18, .816, .216] };
@@ -465,7 +465,7 @@
     } else swap();
   }
   // warm the cache for the current POD's colours once the section is near
-  const preload = (pod) => ['ggg', 'gwg', 'gww', 'ggw', 'www', 'wwg', 'wgg', 'wgw'].forEach(c => { const p = new Image(); p.src = `assets/media/build/${pod}-${c}.webp?v=m1219b`; });
+  const preload = (pod) => ['ggg', 'gwg', 'gww', 'ggw', 'www', 'wwg', 'wgg', 'wgw'].forEach(c => { const p = new Image(); p.src = `assets/media/build/${pod}-${c}.webp?v=m1221d`; });
   new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { preload(st.pod); ob.disconnect(); } }, { rootMargin: '100% 0px' }).observe(bsec);
 
   const marks = $('#buildMarks'), mk = {};
@@ -497,7 +497,7 @@
     ADDONS.forEach(a => {
       const s = a.s[st.pod], li = el('li'), b = el('button', 'ad');
       b.type = 'button'; b.dataset.id = a.id;
-      const im = el('img'); im.src = `assets/media/addons/${a.id}.webp?v=m1219b`; im.alt = ''; im.loading = 'lazy'; im.width = 300; im.height = 300;
+      const im = el('img'); im.src = `assets/media/addons/${a.id}.webp?v=m1221d`; im.alt = ''; im.loading = 'lazy'; im.width = 300; im.height = 300;
       const txt = el('span', null, a.name); txt.append(el('small', null, s === 'na' ? 'Not on ' + PODS[st.pod].name : s === 'inc' ? 'Included' : a.d));
       const tick = el('span', 'tick');
       if (s === 'inc') {

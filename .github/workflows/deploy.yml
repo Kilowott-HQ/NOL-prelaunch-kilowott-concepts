@@ -1,0 +1,67 @@
+# Deploys nolshop.com to Railway on every push to main.
+# Setup, done once by whoever owns the Railway project (never paste the token in chat):
+#   1. Railway > project > Settings > Tokens: create a project token for the production environment.
+#   2. GitHub > Kilowott-HQ/nol-prelaunch > Settings > Secrets and variables > Actions:
+#        secret   RAILWAY_TOKEN   = that token
+#        variable RAILWAY_SERVICE = the nolshop.com service name or ID
+#   3. Run this workflow once (Actions > Deploy to Railway > Run workflow) and check nolshop.com.
+#   4. Then disconnect the old GitHub repo source in the Railway service settings,
+#      so pushes to the old repo can't overwrite this deploy.
+# Until the secret exists the job skips with a notice instead of failing.
+name: Deploy to Railway
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: railway-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'Kilowott-HQ/nol-prelaunch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+    steps:
+      - name: Check setup
+        id: setup
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ] || [ -z "$RAILWAY_SERVICE" ]; then
+            echo "::notice::RAILWAY_TOKEN secret or RAILWAY_SERVICE variable not set yet; skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready == 'true'
+
+      # Prelaunch guard. Delete this step at go-live, when indexing is lifted on purpose.
+      - name: Keep the site blocked from search engines
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          grep -q "Disallow: /" robots.txt || { echo "::error::robots.txt no longer blocks crawlers"; exit 1; }
+          grep -q 'name="robots" content="noindex' index.html || { echo "::error::index.html lost its noindex meta"; exit 1; }
+
+      - name: Install Railway CLI
+        if: steps.setup.outputs.ready == 'true'
+        run: npm install -g @railway/cli
+
+      - name: Deploy
+        if: steps.setup.outputs.ready == 'true'
+        run: railway up --service "$RAILWAY_SERVICE" --ci
+
+      - name: Smoke test
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          sleep 20
+          for p in / /shop/ /robots.txt; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://nolshop.com$p")
+            echo "$p -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
